@@ -1,0 +1,147 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- Tokens ---------- */
+@layer base {
+  :root {
+    /* Warm tinted neutrals — never #fff or #000 */
+    --paper: oklch(97.5% 0.012 60);          /* warm cream paper */
+    --surface: oklch(99% 0.008 60);          /* slightly brighter */
+    --bone: oklch(94% 0.018 60);             /* dividing surface */
+    --line: oklch(89% 0.012 50);             /* hairline dividers */
+
+    --ink: oklch(22% 0.04 350);              /* deep plum-black for body */
+    --ink-muted: oklch(40% 0.025 350);
+    --ink-soft: oklch(58% 0.02 350);
+
+    /* Brand: committed plum-burgundy */
+    --brand: oklch(38% 0.13 0);              /* primary brand */
+    --brand-ink: oklch(28% 0.10 0);          /* darker brand ink */
+    --brand-soft: oklch(86% 0.045 10);       /* soft blush */
+    --brand-tint: oklch(95% 0.018 10);       /* faintest blush */
+
+    /* Accents */
+    --peach: oklch(78% 0.12 65);             /* warm CTA accent */
+    --sage: oklch(70% 0.05 145);             /* quiet botanical */
+
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Fraunces", Georgia, serif;
+
+    --radius: 0.25rem;
+  }
+
+  /* Typography defaults */
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  ::selection {
+    background: var(--brand);
+    color: var(--paper);
+  }
+
+  /* Focus ring — visible but not loud */
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  h1, h2, h3, h4, h5 {
+    font-family: var(--font-display);
+    font-weight: 380;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  /* Optical sizing on Fraunces */
+  .font-display {
+    font-variation-settings: "opsz" 144, "SOFT" 50, "WONK" 0;
+  }
+
+  /* Smooth scroll, but not jarring */
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ---------- Components ---------- */
+@layer components {
+  .eyebrow {
+    @apply text-eyebrow font-medium uppercase text-ink-soft;
+  }
+
+  .hairline {
+    @apply h-px w-full bg-line;
+  }
+
+  .container-bleed {
+    @apply mx-auto w-full max-w-[1480px] px-5 sm:px-6 lg:px-10;
+  }
+
+  /* Editorial display heading — used sparingly */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 320;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    font-variation-settings: "opsz" 144, "SOFT" 100;
+  }
+
+  /* Underline-from-left link */
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    transition: background-size 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .link-underline:hover {
+    background-size: 100% 1px;
+  }
+
+  /* Subtle paper grain (used on hero) */
+  .paper-grain {
+    background-image:
+      radial-gradient(rgba(60, 22, 40, 0.025) 1px, transparent 1px),
+      radial-gradient(rgba(60, 22, 40, 0.018) 1px, transparent 1px);
+    background-size: 4px 4px, 7px 7px;
+    background-position: 0 0, 2px 3px;
+  }
+}
+
+/* ---------- Utilities ---------- */
+@layer utilities {
+  .balance { text-wrap: balance; }
+  .pretty { text-wrap: pretty; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { scrollbar-width: none; }
+}
+
+/* Marquee duplicate-content technique */
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
