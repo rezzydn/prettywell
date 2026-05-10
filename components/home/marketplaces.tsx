@@ -3,7 +3,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { marketplaces } from "@/lib/data";
 import { useLocale } from "@/lib/locale-provider";
-import { Reveal } from "@/components/common/scroll-reveal";
+import { Reveal, RevealStagger } from "@/components/common/scroll-reveal";
 
 export function Marketplaces() {
   const { t } = useLocale();
@@ -19,7 +19,11 @@ export function Marketplaces() {
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 border-t border-l border-line">
+        <RevealStagger
+          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 border-t border-l border-line"
+          stagger={0.05}
+          distance={18}
+        >
           {marketplaces.map((m) => (
             <a
               key={m.name}
@@ -34,7 +38,7 @@ export function Marketplaces() {
               </span>
             </a>
           ))}
-        </div>
+        </RevealStagger>
       </div>
     </section>
   );

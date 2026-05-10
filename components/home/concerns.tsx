@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { concerns } from "@/lib/data";
 import { useLocale } from "@/lib/locale-provider";
-import { Reveal } from "@/components/common/scroll-reveal";
+import { Reveal, RevealStagger } from "@/components/common/scroll-reveal";
 
 export function ConcernsSection() {
   const { t, locale } = useLocale();
@@ -26,7 +26,12 @@ export function ConcernsSection() {
           </Reveal>
         </div>
 
-        <ul className="border-t border-line">
+        <RevealStagger
+          as="ul"
+          className="border-t border-line"
+          stagger={0.06}
+          distance={20}
+        >
           {concerns.map((c, i) => {
             const Icon = c.icon;
             return (
@@ -61,7 +66,7 @@ export function ConcernsSection() {
               </li>
             );
           })}
-        </ul>
+        </RevealStagger>
       </div>
     </section>
   );

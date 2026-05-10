@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { banners } from "@/lib/data";
 import { useLocale } from "@/lib/locale-provider";
 import { Reveal } from "@/components/common/scroll-reveal";
+import { ParallaxImage } from "@/components/common/parallax";
 
 export function FeatureBanner() {
   const { locale } = useLocale();
@@ -15,14 +16,11 @@ export function FeatureBanner() {
       <div className="container-bleed py-16 lg:py-24">
         <div className="grid grid-cols-12 gap-x-6 gap-y-10 items-center">
           <Reveal className="col-span-12 lg:col-span-6 lg:order-2">
-            <div className="aspect-[4/5] sm:aspect-[5/4] lg:aspect-square overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={banner.image}
-                alt=""
-                className="h-full w-full object-cover"
-              />
-            </div>
+            <ParallaxImage
+              src={banner.image}
+              className="aspect-[4/5] sm:aspect-[5/4] lg:aspect-square"
+              speed={0.18}
+            />
           </Reveal>
 
           <div className="col-span-12 lg:col-span-6 lg:pr-10">

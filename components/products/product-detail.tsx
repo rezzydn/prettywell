@@ -9,6 +9,7 @@ import { formatIDR, cn } from "@/lib/utils";
 import type { Product } from "@/lib/data";
 import { ProductCard } from "@/components/products/product-card";
 import { Reveal } from "@/components/common/scroll-reveal";
+import { ParallaxImage } from "@/components/common/parallax";
 
 export function ProductDetail({ product, related }: { product: Product; related: Product[] }) {
   const { t, locale } = useLocale();
@@ -70,14 +71,13 @@ export function ProductDetail({ product, related }: { product: Product; related:
                   ))}
                 </div>
                 <div className="col-span-12 sm:col-span-10">
-                  <div className="aspect-[4/5] bg-bone overflow-hidden">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={product.images[imgIdx]}
-                      alt={product.name}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
+                  <ParallaxImage
+                    key={product.images[imgIdx]}
+                    src={product.images[imgIdx]}
+                    alt={product.name}
+                    className="aspect-[4/5] bg-bone"
+                    speed={0.16}
+                  />
                 </div>
               </div>
             </div>

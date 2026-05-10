@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ArrowUpRight, Star } from "lucide-react";
 import { useLocale } from "@/lib/locale-provider";
+import { getGsap } from "@/lib/gsap";
 import { Button } from "@/components/ui/button";
 
 export function Hero() {
@@ -22,16 +23,11 @@ export function Hero() {
 
     let ctx: { revert: () => void } | null = null;
 
-    (async () => {
-      const gsapMod = await import("gsap");
-      const stMod = await import("gsap/ScrollTrigger");
-      const gsap = gsapMod.default || gsapMod.gsap;
-      const ScrollTrigger = stMod.ScrollTrigger;
-      gsap.registerPlugin(ScrollTrigger);
+    try {
+      const { gsap } = getGsap();
 
-      if (!sectionRef.current || !bottleRef.current) return;
-
-      ctx = gsap.context(() => {
+      if (sectionRef.current && bottleRef.current) {
+        ctx = gsap.context(() => {
         gsap.set(bottleRef.current, {
           y: 120,
           scale: 0.9,
@@ -73,8 +69,11 @@ export function Hero() {
           .to(lineBottomRef.current, { yPercent: -25, opacity: 0.3, ease: "none" }, 0)
           .to(eyebrowRef.current, { yPercent: -8, opacity: 0.4, ease: "none" }, 0)
           .to(tailRef.current, { yPercent: -14, opacity: 0.4, ease: "none" }, 0);
-      }, sectionRef);
-    })();
+        }, sectionRef);
+      }
+    } catch {
+      /* gsap unavailable (e.g. bad env); leave hero static */
+    }
 
     return () => {
       ctx?.revert();

@@ -5,6 +5,7 @@ import { ArrowUpRight, Quote } from "lucide-react";
 import { useLocale } from "@/lib/locale-provider";
 import { PageHeader } from "@/components/products/page-header";
 import { Reveal } from "@/components/common/scroll-reveal";
+import { Parallax } from "@/components/common/parallax";
 
 const content = {
   id: {
@@ -112,9 +113,11 @@ export function AboutView() {
         <div className="grid grid-cols-12 gap-x-6 gap-y-10 max-w-6xl">
           <Reveal className="col-span-12 md:col-span-3">
             <div className="eyebrow text-brand">{c.storyEyebrow}</div>
-            <div className="font-display text-5xl md:text-6xl text-brand mt-3 tabular-nums leading-none">
-              {c.storyYear}
-            </div>
+            <Parallax speed={0.35} className="mt-3">
+              <div className="font-display text-5xl md:text-6xl text-brand tabular-nums leading-none">
+                {c.storyYear}
+              </div>
+            </Parallax>
           </Reveal>
 
           <div className="col-span-12 md:col-span-8 md:col-start-5">

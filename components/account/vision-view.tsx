@@ -5,6 +5,7 @@ import { ArrowUpRight, Quote } from "lucide-react";
 import { useLocale } from "@/lib/locale-provider";
 import { PageHeader } from "@/components/products/page-header";
 import { Reveal } from "@/components/common/scroll-reveal";
+import { ParallaxImage } from "@/components/common/parallax";
 
 const content = {
   id: {
@@ -139,14 +140,11 @@ export function VisionView() {
               className={i % 2 === 1 ? "md:mt-20" : ""}
             >
               <article>
-                <div className="aspect-[4/5] bg-bone overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={p.image}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
-                </div>
+                <ParallaxImage
+                  src={p.image}
+                  className="aspect-[4/5] bg-bone"
+                  speed={0.22}
+                />
                 <div className="mt-6 flex items-baseline gap-4">
                   <span className="font-display text-3xl text-brand tabular-nums shrink-0">
                     {p.n}

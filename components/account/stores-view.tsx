@@ -5,6 +5,7 @@ import { stores } from "@/lib/data";
 import { useLocale } from "@/lib/locale-provider";
 import { PageHeader } from "@/components/products/page-header";
 import { Reveal } from "@/components/common/scroll-reveal";
+import { ParallaxImage } from "@/components/common/parallax";
 
 export function StoresView() {
   const { locale } = useLocale();
@@ -29,10 +30,12 @@ export function StoresView() {
           {stores.map((s, i) => (
             <Reveal key={s.name} delay={i * 0.05}>
               <article>
-                <div className="aspect-[5/4] bg-bone overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.image} alt={s.name} className="h-full w-full object-cover" />
-                </div>
+                <ParallaxImage
+                  src={s.image}
+                  alt={s.name}
+                  className="aspect-[5/4] bg-bone"
+                  speed={0.18}
+                />
 
                 <div className="mt-6 flex items-baseline justify-between gap-4">
                   <h2 className="font-display text-3xl tracking-tight">{s.name}</h2>

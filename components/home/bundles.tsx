@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { products } from "@/lib/data";
 import { useLocale } from "@/lib/locale-provider";
-import { Reveal } from "@/components/common/scroll-reveal";
+import { Reveal, RevealStagger } from "@/components/common/scroll-reveal";
 import { ProductCard } from "@/components/products/product-card";
 
 export function Bundles() {
@@ -21,13 +21,16 @@ export function Bundles() {
           </h2>
         </Reveal>
 
-        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
-          {bundleProducts.map((p, i) => (
-            <Reveal key={p.id} delay={i * 0.05}>
+        <RevealStagger
+          className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12"
+          stagger={0.08}
+        >
+          {bundleProducts.map((p) => (
+            <div key={p.id}>
               <ProductCard product={p} variant="default" />
-            </Reveal>
+            </div>
           ))}
-        </div>
+        </RevealStagger>
 
         <div className="mt-12 flex justify-center">
           <Link
