@@ -115,6 +115,8 @@ type ParallaxImageProps = {
   className?: string;
   imgClassName?: string;
   speed?: number; // 0..1, total travel as % of overflow
+  /** "contain" shows the whole image (no crop) and turns the drift off, since there is no overflow to move through. */
+  fit?: "cover" | "contain";
   start?: string;
   end?: string;
 };
@@ -127,6 +129,7 @@ export function ParallaxImage({
   speed = 0.25,
   start = "top bottom",
   end = "bottom top",
+  fit = "cover",
 }: ParallaxImageProps) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -135,7 +138,7 @@ export function ParallaxImage({
     const wrap = wrapRef.current;
     const img = imgRef.current;
     if (!wrap || !img) return;
-    if (prefersReducedMotion()) return;
+    if (fit === "contain" || prefersReducedMotion()) return;
 
     let active = true;
     let ctx: { revert: () => void } | null = null;
@@ -167,7 +170,7 @@ export function ParallaxImage({
       active = false;
       ctx?.revert();
     };
-  }, [speed, start, end]);
+  }, [speed, start, end, fit]);
 
   return (
     <div ref={wrapRef} className={className} style={{ overflow: "hidden" }}>
@@ -177,13 +180,17 @@ export function ParallaxImage({
         src={src}
         alt={alt}
         className={imgClassName}
-        style={{
-          width: "100%",
-          height: "115%",
-          objectFit: "cover",
-          willChange: "transform",
-          transform: "translate3d(0, -7.5%, 0)",
-        }}
+        style={
+          fit === "contain"
+            ? { width: "100%", height: "100%", objectFit: "contain" }
+            : {
+                width: "100%",
+                height: "115%",
+                objectFit: "cover",
+                willChange: "transform",
+                transform: "translate3d(0, -7.5%, 0)",
+              }
+        }
         draggable={false}
       />
     </div>

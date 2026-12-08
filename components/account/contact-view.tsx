@@ -120,7 +120,7 @@ export function ContactView() {
               href="https://maps.google.com/?q=Prettywell+Glow+Ahead+Kediri"
               target="_blank"
               rel="noreferrer noopener"
-              className="mt-5 inline-flex items-center gap-1.5 text-sm text-ink hover:text-brand link-underline transition-colors"
+              className="mt-5 inline-flex items-center gap-1.5 text-sm text-ink hover:text-brand link-underline tap transition-colors"
             >
               {t.directionsLabel}
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -203,7 +203,7 @@ export function ContactView() {
                   href="https://wa.me/62811354488"
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="link-underline"
+                  className="link-underline tap"
                 >
                   +62 811 354 488
                 </a>
@@ -212,19 +212,19 @@ export function ContactView() {
               </ContactRow>
 
               <ContactRow icon={<Phone className="h-4 w-4" />} label={t.phone}>
-                <a href="tel:+62811354488" className="link-underline">
+                <a href="tel:+62811354488" className="link-underline tap">
                   0811 354 488
                 </a>
               </ContactRow>
 
               <ContactRow icon={<Mail className="h-4 w-4" />} label={t.email}>
-                <a href="mailto:halo@prettywell.co" className="link-underline">
+                <a href="mailto:halo@prettywell.co" className="link-underline tap">
                   halo@prettywell.co
                 </a>
                 <br />
                 <a
                   href="mailto:return@prettywell.co"
-                  className="link-underline text-ink-soft text-sm"
+                  className="link-underline tap mt-4 inline-block text-ink-soft text-sm"
                 >
                   return@prettywell.co
                 </a>

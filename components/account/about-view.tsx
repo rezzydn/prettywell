@@ -42,10 +42,10 @@ const content = {
       {
         kicker: "03",
         title: "Untuk yang ingin tahu.",
-        body: "Kami melayani pelajar, mahasiswa, dan siapa pun yang ingin memahami isi botolnya, bukan sekadar memakainya.",
+        body: "Dulu kami mulai untuk pelajar. Sekarang untuk siapa pun yang ingin memahami isi botolnya, bukan sekadar memakainya.",
       },
     ],
-    tagline: "Skincare untuk pelajar, skincare kantong pelajar.",
+    tagline: "Formula jujur, harga masuk akal.",
     ctaTitle: "Mau tahu di balik formulasi kami?",
     ctaBody:
       "Kami menulis catatan formulasi setiap kali menerbitkan produk baru. Tanpa bahasa marketing, hanya alasan teknis di balik setiap bahan.",
@@ -85,10 +85,10 @@ const content = {
       {
         kicker: "03",
         title: "For the curious.",
-        body: "We serve students and anyone who wants to understand what is inside the bottle, not just spread it on their face.",
+        body: "We started out for students. Today it is for anyone who wants to understand what is inside the bottle, not just spread it on their face.",
       },
     ],
-    tagline: "Skincare for students. Priced for students.",
+    tagline: "Honest formulas, sensible prices.",
     ctaTitle: "Curious about what is inside our formulas?",
     ctaBody:
       "We publish formulation notes every time we ship a new product. No marketing fluff, just the technical reasons behind every ingredient.",

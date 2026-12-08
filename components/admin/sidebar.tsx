@@ -3,116 +3,102 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard,
-  ShoppingBag,
-  Package,
-  Users,
-  Tag,
+  Home,
   Image as ImageIcon,
-  Store,
-  Settings,
+  LayoutDashboard,
   LifeBuoy,
   LogOut,
-  Sparkles,
+  Package,
+  Settings,
+  ShoppingBag,
+  Store,
+  Tag,
+  Users,
+  type LucideIcon,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { adminUser } from "@/lib/admin-data";
+import type { NavBadge, NavCounts } from "@/lib/admin-counts";
+import { logout } from "@/app/(admin-auth)/admin/login/actions";
 import { cn } from "@/lib/utils";
+import { assetUrl } from "@/lib/assets";
 
-type NavItem = {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-  badge?: string;
-};
+type NavItem = { label: string; href: string; icon: LucideIcon; countKey?: keyof NavCounts };
 
-type NavGroup = {
-  title: string;
-  items: NavItem[];
-};
-
-const groups: NavGroup[] = [
+const groups: { title: string; items: NavItem[] }[] = [
+  { title: "Ringkasan", items: [{ label: "Dashboard", href: "/admin", icon: LayoutDashboard }] },
   {
-    title: "Overview",
-    items: [{ label: "Dashboard", href: "/admin", icon: LayoutDashboard }],
-  },
-  {
-    title: "Commerce",
+    title: "Penjualan",
     items: [
-      { label: "Pesanan", href: "/admin/orders", icon: ShoppingBag, badge: "12" },
-      { label: "Produk", href: "/admin/products", icon: Package },
-      { label: "Diskon", href: "/admin/discounts", icon: Tag },
-    ],
-  },
-  {
-    title: "Audience",
-    items: [
+      { label: "Pesanan", href: "/admin/orders", icon: ShoppingBag, countKey: "orders" },
+      { label: "Produk", href: "/admin/products", icon: Package, countKey: "products" },
+      { label: "Diskon", href: "/admin/discounts", icon: Tag, countKey: "discounts" },
       { label: "Pelanggan", href: "/admin/customers", icon: Users },
-      { label: "Concerns", href: "/admin/concerns", icon: Sparkles },
     ],
   },
   {
-    title: "Content",
+    title: "Konten",
     items: [
-      { label: "Banner", href: "/admin/banners", icon: ImageIcon },
-      { label: "Toko Offline", href: "/admin/stores", icon: Store },
+      { label: "Beranda", href: "/admin/homepage", icon: Home },
+      { label: "Banner", href: "/admin/banners", icon: ImageIcon, countKey: "banners" },
+      { label: "Toko Offline", href: "/admin/stores", icon: Store, countKey: "stores" },
     ],
   },
 ];
 
-export function AdminSidebar() {
+/** Desktop rail. The same nav renders in the mobile drawer (AdminMobileNav). */
+export function AdminSidebar({ counts, username }: { counts: NavCounts; username: string }) {
+  return (
+    <aside className="hidden lg:flex flex-col w-[264px] shrink-0 bg-brand text-paper sticky top-0 h-dvh self-start z-40">
+      <SidebarNav counts={counts} username={username} />
+    </aside>
+  );
+}
+
+export function SidebarNav({
+  counts,
+  username,
+  onNavigate,
+}: {
+  counts: NavCounts;
+  username: string;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden lg:flex flex-col w-[260px] shrink-0 bg-brand text-paper sticky top-0 h-dvh self-start z-40">
-      {/* Brand mark */}
-      <div className="h-16 px-6 flex items-center border-b border-paper/10">
-        <Link href="/admin" className="inline-flex items-center transition-opacity hover:opacity-85">
+    <div className="flex h-full flex-col bg-brand text-paper">
+      <div className="h-16 px-6 flex items-center border-b border-paper/15">
+        <Link href="/admin" onClick={onNavigate} className="inline-flex items-center gap-3 transition-opacity hover:opacity-85">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/logo/pwlogo-white.png"
-            alt="Prettywell"
-            className="h-7 w-auto select-none"
-            draggable={false}
-          />
-          <span className="ml-3 text-[11px] uppercase tracking-[0.2em] text-paper/55 font-medium">
+          <img src={assetUrl("logo/pwlogo-white.png")} alt="Prettywell" className="h-7 w-auto select-none" draggable={false} />
+          <span className="rounded-full border border-paper/30 px-2 py-0.5 text-[10px] uppercase tracking-[0.18em] text-paper/85 font-medium">
             Studio
           </span>
         </Link>
       </div>
 
-      {/* Nav scroll area */}
-      <nav className="flex-1 overflow-y-auto px-3 py-5 scrollbar-hide">
+      <nav aria-label="Studio" className="flex-1 overflow-y-auto px-3 py-5 scrollbar-hide">
         {groups.map((g) => (
           <div key={g.title} className="mb-6 last:mb-2">
-            <div className="px-3 mb-2 text-[10px] uppercase tracking-[0.22em] text-paper/45 font-medium">
-              {g.title}
-            </div>
-            <ul className="space-y-0.5">
+            <div className="px-3 mb-2 text-[11px] uppercase tracking-[0.18em] text-paper/70 font-medium">{g.title}</div>
+            <ul className="space-y-1">
               {g.items.map((it) => {
                 const active = isActive(pathname, it.href);
+                const badge = it.countKey ? counts[it.countKey] : undefined;
                 const Icon = it.icon;
                 return (
                   <li key={it.href}>
                     <Link
                       href={it.href}
+                      onClick={onNavigate}
+                      aria-current={active ? "page" : undefined}
                       className={cn(
-                        "group relative flex items-center gap-3 px-3 h-9 text-[13px] transition-colors",
-                        active
-                          ? "bg-paper/10 text-paper"
-                          : "text-paper/70 hover:text-paper hover:bg-paper/5",
+                        "flex items-center gap-3 rounded-md px-3 h-10 text-[13.5px] transition-colors",
+                        active ? "bg-paper text-brand font-medium" : "text-paper/85 hover:text-paper hover:bg-paper/10",
                       )}
                     >
-                      {active && (
-                        <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] bg-peach" />
-                      )}
-                      <Icon className="h-4 w-4 shrink-0 opacity-90" strokeWidth={1.6} />
+                      <Icon className="h-4 w-4 shrink-0" strokeWidth={active ? 2 : 1.7} aria-hidden />
                       <span className="flex-1 truncate">{it.label}</span>
-                      {it.badge && (
-                        <span className="text-[10px] px-1.5 py-0.5 bg-peach/90 text-ink font-semibold tabular-nums">
-                          {it.badge}
-                        </span>
-                      )}
+                      {badge && <CountPill badge={badge} onActive={active} />}
                     </Link>
                   </li>
                 );
@@ -122,51 +108,80 @@ export function AdminSidebar() {
         ))}
       </nav>
 
-      {/* Bottom: helper + user */}
-      <div className="border-t border-paper/10 p-3 space-y-1">
+      <div className="border-t border-paper/15 p-3 space-y-1">
         <Link
           href="/admin/settings"
+          onClick={onNavigate}
+          aria-current={pathname.startsWith("/admin/settings") ? "page" : undefined}
           className={cn(
-            "flex items-center gap-3 px-3 h-9 text-[13px] transition-colors",
+            "flex items-center gap-3 rounded-md px-3 h-10 text-[13.5px] transition-colors",
             pathname.startsWith("/admin/settings")
-              ? "bg-paper/10 text-paper"
-              : "text-paper/70 hover:text-paper hover:bg-paper/5",
+              ? "bg-paper text-brand font-medium"
+              : "text-paper/85 hover:text-paper hover:bg-paper/10",
           )}
         >
-          <Settings className="h-4 w-4" strokeWidth={1.6} />
-          <span>Pengaturan</span>
+          <Settings className="h-4 w-4" strokeWidth={1.7} aria-hidden />
+          Pengaturan
         </Link>
         <a
           href="https://wa.me/62811354488"
           target="_blank"
           rel="noreferrer noopener"
-          className="flex items-center gap-3 px-3 h-9 text-[13px] text-paper/70 hover:text-paper hover:bg-paper/5 transition-colors"
+          className="flex items-center gap-3 rounded-md px-3 h-10 text-[13.5px] text-paper/85 hover:text-paper hover:bg-paper/10 transition-colors"
         >
-          <LifeBuoy className="h-4 w-4" strokeWidth={1.6} />
-          <span>Bantuan</span>
+          <LifeBuoy className="h-4 w-4" strokeWidth={1.7} aria-hidden />
+          Bantuan
         </a>
       </div>
 
-      <div className="border-t border-paper/10 p-3">
-        <div className="flex items-center gap-3 px-2 py-2">
-          <div className="h-9 w-9 shrink-0 inline-flex items-center justify-center bg-paper/15 text-paper text-xs font-semibold tracking-wide">
-            {adminUser.initials}
+      <div className="border-t border-paper/15 p-3">
+        <div className="flex items-center gap-3 px-2 py-1.5">
+          <div className="h-9 w-9 shrink-0 rounded-full inline-flex items-center justify-center bg-peach text-brand-ink text-xs font-semibold uppercase">
+            {username.slice(0, 2)}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[13px] font-medium truncate">{adminUser.name}</div>
-            <div className="text-[11px] text-paper/55 truncate">
-              {adminUser.role} · {adminUser.email}
-            </div>
+            <div className="text-[13px] font-medium truncate">{username}</div>
+            <div className="text-[11px] text-paper/70 truncate">Tim Prettywell</div>
           </div>
-          <button
-            aria-label="Sign out"
-            className="h-8 w-8 inline-flex items-center justify-center text-paper/55 hover:text-paper hover:bg-paper/5 transition-colors"
-          >
-            <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} />
-          </button>
+          <form action={logout}>
+            <button
+              type="submit"
+              aria-label="Keluar"
+              title="Keluar"
+              className="h-10 w-10 rounded-md inline-flex items-center justify-center text-paper/80 hover:text-paper hover:bg-paper/10 transition-colors"
+            >
+              <LogOut className="h-4 w-4" strokeWidth={1.7} aria-hidden />
+            </button>
+          </form>
         </div>
       </div>
-    </aside>
+    </div>
+  );
+}
+
+/**
+ * Count with its meaning ("3 diproses", "1 aktif"). Peach = needs attention; a soft
+ * translucent pill = plain inventory count. Inverts on the active (paper) row.
+ */
+function CountPill({ badge, onActive }: { badge: NavBadge; onActive: boolean }) {
+  const alert = badge.tone === "alert";
+  return (
+    <span
+      title={badge.title}
+      className={cn(
+        "inline-flex h-6 min-w-6 justify-center items-center gap-1 rounded-full px-2.5 text-[11px] font-medium tabular-nums whitespace-nowrap",
+        alert
+          ? "bg-peach text-brand-ink"
+          : onActive
+            ? "bg-brand-tint text-brand ring-1 ring-inset ring-brand/25"
+            : "bg-paper/20 text-paper ring-1 ring-inset ring-paper/30",
+      )}
+    >
+      {alert && <span className="h-1.5 w-1.5 rounded-full bg-brand-ink" aria-hidden />}
+      <span className="font-semibold">{badge.count}</span>
+      {badge.label && <span className={cn(alert ? "text-brand-ink/80" : onActive ? "text-brand/80" : "text-paper/80")}>{badge.label}</span>}
+      <span className="sr-only">, {badge.title}</span>
+    </span>
   );
 }
 

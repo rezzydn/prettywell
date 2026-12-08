@@ -6,9 +6,14 @@ import { ArrowUpRight, Star } from "lucide-react";
 import { useLocale } from "@/lib/locale-provider";
 import { getGsap } from "@/lib/gsap";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { assetUrl } from "@/lib/assets";
+import { useHomeContent } from "@/components/home/home-content-provider";
 
-export function Hero() {
+export function Hero({ rating, reviewCount }: { rating: number; reviewCount: number }) {
   const { t, locale } = useLocale();
+  const { content, l } = useHomeContent();
+  const hero = content.hero;
   const sectionRef = useRef<HTMLElement | null>(null);
   const bottleRef = useRef<HTMLDivElement | null>(null);
   const haloRef = useRef<HTMLDivElement | null>(null);
@@ -107,21 +112,21 @@ export function Hero() {
             className="eyebrow flex items-center gap-2 text-ink-muted"
           >
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-brand" />
-            {t.home.eyebrow}
+            {l(hero.eyebrow)}
           </div>
 
           <h1
             ref={lineTopRef}
             className="display mt-5 sm:mt-7 text-[13vw] sm:text-[10.5vw] lg:text-[8.2vw] xl:text-[120px] leading-[0.92] tracking-tight text-ink"
           >
-            {t.home.title[0]}
+            {l(hero.titleTop)}
           </h1>
 
           <h1
             ref={lineBottomRef}
             className="display text-[13vw] sm:text-[10.5vw] lg:text-[8.2vw] xl:text-[120px] leading-[0.92] tracking-tight italic font-light text-brand"
           >
-            {t.home.title[1]}
+            {l(hero.titleBottom)}
           </h1>
 
           <div
@@ -129,33 +134,47 @@ export function Hero() {
             className="mt-7 lg:mt-9 flex flex-col items-center gap-6 max-w-2xl"
           >
             <p className="text-base sm:text-lg text-ink-muted leading-relaxed pretty">
-              {t.home.subtitle}
+              {l(hero.subtitle)}
             </p>
 
             <div className="flex flex-col sm:flex-row items-center gap-4">
               <Button asChild size="lg" shape="pill">
-                <Link href="/products">
-                  {t.home.ctaShop}
+                <Link href={hero.primaryHref}>
+                  {l(hero.primaryLabel)}
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
               </Button>
               <Button asChild variant="ghost" size="lg" shape="pill">
-                <Link href="/contact">{t.home.ctaConsult}</Link>
+                <Link href={hero.secondaryHref}>{l(hero.secondaryLabel)}</Link>
               </Button>
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-0.5">
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <Star key={i} className="h-3.5 w-3.5 fill-current text-brand" />
-                ))}
+            {reviewCount > 0 && (
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-0.5" aria-hidden>
+                  {[0, 1, 2, 3, 4].map((i) => (
+                    <Star
+                      key={i}
+                      className={cn(
+                        "h-3.5 w-3.5 text-brand",
+                        i < Math.round(rating) ? "fill-current" : "fill-transparent",
+                      )}
+                    />
+                  ))}
+                </div>
+                <span className="text-sm text-ink tabular-nums font-medium">
+                  <span className="sr-only">Rating </span>
+                  {rating.toLocaleString(locale === "id" ? "id-ID" : "en-US", {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  })}
+                </span>
+                <span className="h-3 w-px bg-line" aria-hidden />
+                <span className="text-sm text-ink-muted tabular-nums">
+                  {t.home.reviews(reviewCount.toLocaleString(locale === "id" ? "id-ID" : "en-US"))}
+                </span>
               </div>
-              <span className="text-sm text-ink tabular-nums font-medium">4.8</span>
-              <span className="h-3 w-px bg-line" />
-              <span className="text-sm text-ink-muted">
-                {locale === "id" ? "12.000+ ulasan pelajar" : "12,000+ student reviews"}
-              </span>
-            </div>
+            )}
           </div>
         </div>
       </div>
@@ -168,7 +187,7 @@ export function Hero() {
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/hero/feel-alive-hero.png"
+          src={assetUrl(hero.image)}
           alt=""
           className="w-full h-full object-contain select-none drop-shadow-[0_44px_70px_rgba(20,12,30,0.22)]"
           draggable={false}

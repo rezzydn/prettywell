@@ -4,14 +4,24 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ChevronDown, X } from "lucide-react";
-import { categories, concerns, products, type Product } from "@/lib/data";
+import type { Category, Concern, Product } from "@/lib/data";
 import { useLocale } from "@/lib/locale-provider";
 import { ProductCard } from "@/components/products/product-card";
 import { cn } from "@/lib/utils";
+import { concernIcon } from "@/lib/concern-icons";
+import type { LucideIcon } from "lucide-react";
 
 type SortKey = "newest" | "priceAsc" | "priceDesc" | "popular";
 
-export function Catalog() {
+export function Catalog({
+  products,
+  categories,
+  concerns,
+}: {
+  products: Product[];
+  categories: Category[];
+  concerns: Concern[];
+}) {
   const { t, locale } = useLocale();
   const router = useRouter();
   const params = useSearchParams();
@@ -39,7 +49,7 @@ export function Catalog() {
         list.sort((a, b) => b.reviewCount - a.reviewCount);
     }
     return list;
-  }, [activeCategory, activeConcern, sort]);
+  }, [products, activeCategory, activeConcern, sort]);
 
   const setParam = (key: string, value: string | null) => {
     const sp = new URLSearchParams(params.toString());
@@ -58,17 +68,16 @@ export function Catalog() {
           {/* Sidebar (desktop) */}
           <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-28 lg:self-start">
             <FilterGroup
-              title={t.product.filters}
-              eyebrow={locale === "id" ? "Kategori" : "Category"}
+              eyebrow={locale === "id" ? "Kulit kamu lagi kenapa?" : "What is your skin doing?"}
+              items={concerns.map((c) => ({ slug: c.slug, label: c.name[locale], icon: concernIcon(c.icon) }))}
+              value={activeConcern}
+              onChange={(v) => setParam("concern", v === activeConcern ? null : v)}
+            />
+            <FilterGroup
+              eyebrow={locale === "id" ? "Jenis produk" : "Product type"}
               items={categories.map((c) => ({ slug: c.slug, label: c.name[locale] }))}
               value={activeCategory}
               onChange={(v) => setParam("category", v === activeCategory ? null : v)}
-            />
-            <FilterGroup
-              eyebrow={locale === "id" ? "Concern" : "Concern"}
-              items={concerns.map((c) => ({ slug: c.slug, label: c.name[locale] }))}
-              value={activeConcern}
-              onChange={(v) => setParam("concern", v === activeConcern ? null : v)}
             />
             {hasFilter && (
               <button
@@ -106,6 +115,8 @@ export function Catalog() {
 
             {/* Mobile filter chips */}
             <MobileFilters
+              categories={categories}
+              concerns={concerns}
               activeCategory={activeCategory}
               activeConcern={activeConcern}
               onCategory={(v) => setParam("category", v === activeCategory ? null : v)}
@@ -140,48 +151,57 @@ export function Catalog() {
 }
 
 function FilterGroup({
-  title,
   eyebrow,
   items,
   value,
   onChange,
 }: {
-  title?: string;
   eyebrow: string;
-  items: { slug: string; label: string }[];
+  items: { slug: string; label: string; icon?: LucideIcon }[];
   value: string;
   onChange: (slug: string) => void;
 }) {
   return (
-    <div className="mb-8">
-      {title && <div className="eyebrow mb-4">{title}</div>}
-      <div className="eyebrow text-ink-soft mb-3">{eyebrow}</div>
-      <ul className="space-y-1.5">
-        {items.map((it) => (
-          <li key={it.slug}>
-            <button
-              onClick={() => onChange(it.slug)}
-              className={cn(
-                "text-sm py-1 link-underline transition-colors text-left",
-                value === it.slug ? "text-brand font-medium" : "text-ink hover:text-brand",
-              )}
-            >
-              {it.label}
-            </button>
-          </li>
-        ))}
+    <fieldset className="mb-10">
+      <legend className="eyebrow text-ink-soft mb-3">{eyebrow}</legend>
+      <ul className="border-t border-line">
+        {items.map((it) => {
+          const Icon = it.icon;
+          const on = value === it.slug;
+          return (
+            <li key={it.slug} className="border-b border-line">
+              <button
+                type="button"
+                aria-pressed={on}
+                onClick={() => onChange(it.slug)}
+                className={cn(
+                  "flex w-full min-h-11 items-center gap-3 text-left text-sm transition-colors",
+                  on ? "text-brand font-medium" : "text-ink hover:text-brand",
+                )}
+              >
+                {Icon && <Icon aria-hidden className="h-4 w-4 shrink-0 text-brand" />}
+                <span className="flex-1">{it.label}</span>
+                {on && <X aria-hidden className="h-3.5 w-3.5" />}
+              </button>
+            </li>
+          );
+        })}
       </ul>
-    </div>
+    </fieldset>
   );
 }
 
 function MobileFilters({
+  categories,
+  concerns,
   activeCategory,
   activeConcern,
   onCategory,
   onConcern,
   onClear,
 }: {
+  categories: Category[];
+  concerns: Concern[];
   activeCategory: string;
   activeConcern: string;
   onCategory: (v: string) => void;
@@ -192,23 +212,23 @@ function MobileFilters({
   const has = !!(activeCategory || activeConcern);
   return (
     <div className="lg:hidden mb-6 -mx-5 sm:mx-0">
-      <div className="flex gap-2 overflow-x-auto px-5 sm:px-0 scrollbar-hide pb-1">
-        {categories.map((c) => (
-          <Chip
-            key={c.slug}
-            active={activeCategory === c.slug}
-            onClick={() => onCategory(c.slug)}
-          >
-            {c.name[locale]}
-          </Chip>
-        ))}
-      </div>
-      <div className="flex gap-2 overflow-x-auto px-5 sm:px-0 scrollbar-hide mt-2 pb-1">
+      <div className="relative flex gap-2 overflow-x-auto px-5 sm:px-0 scrollbar-hide pb-1">
         {concerns.map((c) => (
           <Chip
             key={c.slug}
             active={activeConcern === c.slug}
             onClick={() => onConcern(c.slug)}
+          >
+            {c.name[locale]}
+          </Chip>
+        ))}
+      </div>
+      <div className="relative flex gap-2 overflow-x-auto px-5 sm:px-0 scrollbar-hide mt-2 pb-1">
+        {categories.map((c) => (
+          <Chip
+            key={c.slug}
+            active={activeCategory === c.slug}
+            onClick={() => onCategory(c.slug)}
           >
             {c.name[locale]}
           </Chip>
@@ -238,9 +258,11 @@ function Chip({
 }) {
   return (
     <button
+      type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "shrink-0 text-xs whitespace-nowrap px-3.5 h-8 inline-flex items-center border transition-colors",
+        "shrink-0 text-sm whitespace-nowrap px-4 h-11 inline-flex items-center border transition-colors",
         active ? "bg-ink text-paper border-ink" : "border-line text-ink hover:border-ink/40",
       )}
     >

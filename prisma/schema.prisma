@@ -1,0 +1,255 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+// ----- Catalog -------------------------------------------------------------------------
+// Bilingual copy is stored as flat `_id` (Bahasa Indonesia) / `_en` (English) columns so
+// each field is queryable/sortable and enforced NOT NULL by Postgres.
+
+enum ProductBadge {
+  new
+  best
+  limited
+}
+
+model Category {
+  slug      String    @id
+  nameId    String    @map("name_id")
+  nameEn    String    @map("name_en")
+  taglineId String    @map("tagline_id")
+  taglineEn String    @map("tagline_en")
+  cover     String
+  sortOrder Int       @default(0) @map("sort_order")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  products  Product[]
+
+  @@index([sortOrder])
+  @@map("categories")
+}
+
+model Concern {
+  slug      String           @id
+  nameId    String           @map("name_id")
+  nameEn    String           @map("name_en")
+  shortId   String           @map("short_id")
+  shortEn   String           @map("short_en")
+  /// Icon key resolved to a lucide icon on the client (see lib/concern-icons.ts)
+  icon      String
+  sortOrder Int              @default(0) @map("sort_order")
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+  products  ProductConcern[]
+
+  @@index([sortOrder])
+  @@map("concerns")
+}
+
+model Product {
+  id            String           @id
+  slug          String           @unique
+  name          String
+  categorySlug  String           @map("category_slug")
+  category      Category         @relation(fields: [categorySlug], references: [slug], onUpdate: Cascade, onDelete: Restrict)
+  concerns      ProductConcern[]
+  price         Int
+  comparePrice  Int?             @map("compare_price")
+  size          String
+  rating        Float            @default(0)
+  reviewCount   Int              @default(0) @map("review_count")
+  badge         ProductBadge?
+  bundle        Boolean          @default(false)
+  shortDescId   String           @map("short_desc_id")
+  shortDescEn   String           @map("short_desc_en")
+  descriptionId String           @map("description_id")
+  descriptionEn String           @map("description_en")
+  ingredients   String
+  howtoId       String           @map("howto_id")
+  howtoEn       String           @map("howto_en")
+  images        String[]
+  /// Units on hand. null = not tracked (always sellable). Reserved when an order is
+  /// created, returned if it expires or is cancelled.
+  stock         Int?
+  orderItems    OrderItem[]
+  isPublished   Boolean          @default(true) @map("is_published")
+  sortOrder     Int              @default(0) @map("sort_order")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+
+  @@index([categorySlug])
+  @@index([isPublished, sortOrder])
+  @@map("products")
+}
+
+model ProductConcern {
+  productId   String  @map("product_id")
+  concernSlug String  @map("concern_slug")
+  product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  concern     Concern @relation(fields: [concernSlug], references: [slug], onUpdate: Cascade, onDelete: Cascade)
+
+  @@id([productId, concernSlug])
+  @@index([concernSlug])
+  @@map("product_concerns")
+}
+
+model Banner {
+  id        String   @id
+  eyebrowId String   @map("eyebrow_id")
+  eyebrowEn String   @map("eyebrow_en")
+  titleId   String   @map("title_id")
+  titleEn   String   @map("title_en")
+  bodyId    String   @map("body_id")
+  bodyEn    String   @map("body_en")
+  image     String
+  ctaId     String   @map("cta_id")
+  ctaEn     String   @map("cta_en")
+  ctaHref   String   @map("cta_href")
+  isActive  Boolean  @default(true) @map("is_active")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive, sortOrder])
+  @@map("banners")
+}
+
+// ----- Stores ----------------------------------------------------------------------------
+
+model Store {
+  id      String @id @default(cuid())
+  name    String
+  city    String
+  region  String
+  address String
+  phone   String
+  image   String
+
+  @@map("stores")
+}
+
+// ----- Realtime demo (lib/realtime.ts) -----------------------------------------------------
+
+model InventoryTick {
+  id        Int      @id
+  count     Int
+  note      String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("inventory_ticks")
+}
+
+// ----- Orders & payments (Xendit Invoice) --------------------------------------------------
+
+enum OrderStatus {
+  PENDING // awaiting payment (online) or confirmation (COD)
+  PAID
+  EXPIRED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  VA
+  EWALLET
+  QRIS
+  COD
+}
+
+model Order {
+  id               String        @id @default(cuid())
+  number           String        @unique
+  status           OrderStatus   @default(PENDING)
+  paymentMethod    PaymentMethod @map("payment_method")
+  email            String
+  phone            String
+  name             String
+  address          String
+  city             String
+  postalCode       String        @map("postal_code")
+  shippingMethod   String        @map("shipping_method")
+  subtotal         Int
+  shippingFee      Int           @map("shipping_fee")
+  total            Int
+  /// Promo applied at checkout (validated server-side); discount is in rupiah.
+  promoCode        String?       @map("promo_code")
+  promo            PromoCode?    @relation(fields: [promoCode], references: [code], onUpdate: Cascade, onDelete: SetNull)
+  discount         Int           @default(0)
+  /// Xendit Invoice id and hosted payment page (null for COD).
+  xenditInvoiceId  String?       @unique @map("xendit_invoice_id")
+  invoiceUrl       String?       @map("invoice_url")
+  invoiceExpiresAt DateTime?     @map("invoice_expires_at")
+  /// As reported by Xendit, e.g. BANK_TRANSFER / BCA, EWALLET / OVO, QR_CODE / QRIS.
+  paidMethod       String?       @map("paid_method")
+  paidChannel      String?       @map("paid_channel")
+  paidAt           DateTime?     @map("paid_at")
+  items            OrderItem[]
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@map("orders")
+}
+
+/// Snapshot of a cart line at order time; the product link survives product deletion as null.
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String   @map("order_id")
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?  @map("product_id")
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  slug      String
+  name      String
+  size      String
+  image     String
+  price     Int
+  qty       Int
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+// ----- Promo codes (edited in /admin/discounts) ----------------------------------------------
+
+enum PromoType {
+  FIXED // value = rupiah off
+  PERCENT // value = percent off, optionally capped by maxDiscount
+}
+
+model PromoCode {
+  /// Stored upper-case; matching is case-insensitive.
+  code        String    @id
+  description String    @default("")
+  type        PromoType
+  value       Int
+  maxDiscount Int?      @map("max_discount")
+  minSubtotal Int       @default(0) @map("min_subtotal")
+  /// null = unlimited. Counted when an order is created, released if it expires or is cancelled.
+  usageLimit  Int?      @map("usage_limit")
+  usedCount   Int       @default(0) @map("used_count")
+  isActive    Boolean   @default(true) @map("is_active")
+  startsAt    DateTime? @map("starts_at")
+  endsAt      DateTime? @map("ends_at")
+  orders      Order[]
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@map("promo_codes")
+}
+
+// ----- Site content (admin-editable copy) -------------------------------------------------
+
+/// One JSON document per page area, e.g. key "home" (see lib/home-content.ts). Stores only
+/// what differs from the built-in defaults.
+model SiteContent {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("site_content")
+}

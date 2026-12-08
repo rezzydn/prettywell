@@ -1,7 +1,9 @@
 import { CartView } from "@/components/cart/cart-view";
+import { listConcerns } from "@/lib/catalog";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Keranjang" };
 
-export default function CartPage() {
-  return <CartView />;
+export default async function CartPage() {
+  return <CartView concerns={await listConcerns()} />;
 }

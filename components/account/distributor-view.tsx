@@ -11,13 +11,13 @@ import { useState } from "react";
 const benefits = {
   id: [
     { kicker: "Margin", title: "Hingga 30%", body: "Margin yang adil, tanpa target bulanan yang menyiksa." },
-    { kicker: "Modal", title: "Mulai 500rb", body: "Pembelian minimum kami rendah agar pelajar pun bisa mulai." },
+    { kicker: "Modal", title: "Mulai 500rb", body: "Pembelian minimum kami rendah, jadi kamu bisa mulai dari kecil." },
     { kicker: "Dukungan", title: "Konten + brief", body: "Kami sediakan asset siap pakai dan SOP penjualan yang teruji." },
   ],
   en: [
     { kicker: "Margin", title: "Up to 30%", body: "A fair margin, no painful monthly target." },
-    { kicker: "Capital", title: "From 500k IDR", body: "Our minimum order is low enough for students to start." },
-    { kicker: "Support", title: "Content + brief", body: "We provide ready-to-use assets and a proven selling SOP." },
+    { kicker: "Capital", title: "From 500k IDR", body: "Our minimum order is low, so you can start small." },
+    { kicker: "Support", title: "Content + brief", body: "We provide ready-to-use assets and the selling playbook our own team uses." },
   ],
 };
 
@@ -36,8 +36,8 @@ export function DistributorView() {
         }
         subtitle={
           locale === "id"
-            ? "Program reseller Prettywell dibuat untuk pelajar yang ingin uang jajan tambahan tanpa drama distribusi."
-            : "Prettywell's reseller program is built for students who want extra income with no distribution drama."
+            ? "Program reseller Prettywell untuk kamu yang ingin penghasilan tambahan, tanpa drama distribusi."
+            : "Prettywell's reseller program is for anyone who wants extra income, with no distribution drama."
         }
       />
 

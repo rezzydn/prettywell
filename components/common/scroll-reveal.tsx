@@ -143,7 +143,7 @@ type RevealStaggerProps = {
   from?: Direction;
   start?: string;
   once?: boolean;
-  as?: "div" | "ul" | "ol" | "section";
+  as?: "div" | "ul" | "ol" | "dl" | "section";
   className?: string;
   style?: CSSProperties;
   children: ReactNode;

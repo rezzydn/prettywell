@@ -2,6 +2,7 @@
 
 import { Phone } from "lucide-react";
 import { stores } from "@/lib/data";
+import { assetUrl } from "@/lib/assets";
 import { useLocale } from "@/lib/locale-provider";
 import { PageHeader } from "@/components/products/page-header";
 import { Reveal } from "@/components/common/scroll-reveal";
@@ -31,7 +32,7 @@ export function StoresView() {
             <Reveal key={s.name} delay={i * 0.05}>
               <article>
                 <ParallaxImage
-                  src={s.image}
+                  src={assetUrl(s.image)}
                   alt={s.name}
                   className="aspect-[5/4] bg-bone"
                   speed={0.18}
@@ -46,7 +47,7 @@ export function StoresView() {
 
                 <a
                   href={`tel:${s.phone.replace(/\s/g, "")}`}
-                  className="mt-5 inline-flex items-center gap-2 text-sm text-ink hover:text-brand transition-colors link-underline"
+                  className="mt-5 inline-flex items-center gap-2 text-sm text-ink hover:text-brand transition-colors link-underline tap"
                 >
                   <Phone className="h-3.5 w-3.5" />
                   {s.phone}
@@ -62,8 +63,8 @@ export function StoresView() {
           </div>
           <p className="font-display text-2xl md:text-3xl leading-snug balance">
             {locale === "id"
-              ? "Pesan langsung dari prettywell.co dengan ongkir subsidi pelajar, atau ajukan kotamu lewat halaman kontak."
-              : "Order directly from prettywell.co with our student shipping subsidy, or suggest your city via the contact page."}
+              ? "Pesan langsung dari prettywell.co pakai kode ONGR01 untuk potongan Rp15.000, atau usulkan kotamu lewat halaman kontak."
+              : "Order directly from prettywell.co with Rp15,000 off using code ONGR01, or suggest your city via the contact page."}
           </p>
         </div>
       </section>

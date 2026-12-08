@@ -10,7 +10,7 @@ export function LocaleSwitcher({ subtle = false }: { subtle?: boolean }) {
     <Dropdown>
       <DropdownTrigger
         className={
-          "inline-flex items-center gap-1.5 text-eyebrow uppercase " +
+          "inline-flex h-11 items-center gap-1.5 px-1.5 text-eyebrow uppercase " +
           (subtle ? "text-ink-soft hover:text-ink" : "text-paper/70 hover:text-paper") +
           " transition-colors"
         }

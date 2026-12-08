@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLocale } from "@/lib/locale-provider";
+import { assetUrl } from "@/lib/assets";
 
 export function AuthShell({
   title,
@@ -41,7 +42,7 @@ export function AuthShell({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/hero/feel-alive-hero.png"
+            src={assetUrl("hero/feel-alive-hero.png")}
             alt=""
             className="w-full h-full object-contain drop-shadow-[0_44px_70px_rgba(20,12,30,0.25)] select-none"
             draggable={false}
@@ -53,7 +54,7 @@ export function AuthShell({
           <Link href="/" className="inline-flex items-center" aria-label="Prettywell home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/logo/pwlogo.png"
+              src={assetUrl("logo/pwlogo.png")}
               alt="Prettywell"
               className="h-10 w-auto select-none"
               draggable={false}

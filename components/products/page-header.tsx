@@ -6,21 +6,28 @@ import { loadGsap, prefersReducedMotion } from "@/lib/gsap";
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
+/**
+ * Inner-page header, same shape as the homepage section heads: the headline on the left,
+ * the supporting copy (and optional `aside`, e.g. real figures or quick links) bottom-right.
+ * The second title line is the plum italic accent.
+ */
 export function PageHeader({
   eyebrow,
   title,
   subtitle,
+  aside,
 }: {
   eyebrow?: string;
   title: string | string[];
   subtitle?: string;
+  aside?: React.ReactNode;
 }) {
   const titleArr = Array.isArray(title) ? title : [title];
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const eyebrowRef = useRef<HTMLDivElement | null>(null);
   const linesRef = useRef<HTMLSpanElement[]>([]);
-  const subtitleRef = useRef<HTMLParagraphElement | null>(null);
+  const subtitleRef = useRef<HTMLDivElement | null>(null);
   const ruleRef = useRef<HTMLDivElement | null>(null);
 
   useIsoLayoutEffect(() => {
@@ -61,11 +68,7 @@ export function PageHeader({
         });
 
         if (eyebrowRef.current) {
-          tl.to(
-            eyebrowRef.current,
-            { opacity: 1, y: 0, duration: 0.8 },
-            0,
-          );
+          tl.to(eyebrowRef.current, { opacity: 1, y: 0, duration: 0.8 }, 0);
         }
 
         const lines = linesRef.current.filter(Boolean);
@@ -82,11 +85,7 @@ export function PageHeader({
         }
 
         if (subtitleRef.current) {
-          tl.to(
-            subtitleRef.current,
-            { opacity: 1, y: 0, duration: 0.9 },
-            0.35,
-          );
+          tl.to(subtitleRef.current, { opacity: 1, y: 0, duration: 0.9 }, 0.35);
         }
 
         if (ruleRef.current) {
@@ -99,11 +98,9 @@ export function PageHeader({
 
         // Subtle scroll-driven fade-out as user scrolls past the header.
         gsap.to(
-          [
-            eyebrowRef.current,
-            ...linesRef.current,
-            subtitleRef.current,
-          ].filter(Boolean),
+          [eyebrowRef.current, ...linesRef.current, subtitleRef.current].filter(
+            Boolean,
+          ),
           {
             yPercent: -12,
             opacity: 0.35,
@@ -127,38 +124,45 @@ export function PageHeader({
 
   return (
     <section ref={sectionRef} className="bg-paper">
-      <div className="container-bleed pt-12 lg:pt-20 pb-10 lg:pb-14">
-        {eyebrow && (
-          <div ref={eyebrowRef} className="eyebrow text-brand mb-4">
-            {eyebrow}
-          </div>
-        )}
-        <h1 className="font-display tracking-tight text-5xl md:text-7xl lg:text-8xl leading-[0.95] balance">
-          {titleArr.map((line, i) => (
-            <span
-              key={i}
-              className={`block overflow-hidden ${
-                i === 1 ? "italic font-light text-brand" : ""
-              }`}
-            >
+      <div className="container-bleed pt-10 lg:pt-16 pb-10 lg:pb-14 grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-6">
+        <div className="col-span-12 lg:col-span-7">
+          {eyebrow && (
+            <div ref={eyebrowRef} className="eyebrow text-brand mb-4">
+              {eyebrow}
+            </div>
+          )}
+          <h1 className="font-display tracking-tight text-[2.75rem] sm:text-6xl lg:text-7xl leading-[0.98] balance">
+            {titleArr.map((line, i) => (
               <span
-                ref={(node) => {
-                  if (node) linesRef.current[i] = node;
-                }}
-                className="block"
+                key={i}
+                className={`block overflow-hidden ${
+                  i === 1 ? "italic font-light text-brand" : ""
+                }`}
               >
-                {line}
+                <span
+                  ref={(node) => {
+                    if (node) linesRef.current[i] = node;
+                  }}
+                  className="block"
+                >
+                  {line}
+                </span>
               </span>
-            </span>
-          ))}
-        </h1>
-        {subtitle && (
-          <p
+            ))}
+          </h1>
+        </div>
+        {(subtitle || aside) && (
+          <div
             ref={subtitleRef}
-            className="mt-6 max-w-prose text-base md:text-lg text-ink-muted leading-relaxed pretty"
+            className="col-span-12 lg:col-span-5 lg:col-start-8 lg:self-end space-y-6"
           >
-            {subtitle}
-          </p>
+            {subtitle && (
+              <p className="max-w-prose text-base md:text-lg text-ink-muted leading-relaxed pretty">
+                {subtitle}
+              </p>
+            )}
+            {aside}
+          </div>
         )}
       </div>
       <div ref={ruleRef} className="hairline" />

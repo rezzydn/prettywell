@@ -15,7 +15,7 @@ export function RegisterForm() {
       bottom={
         <span>
           {t.account.haveAccount}{" "}
-          <Link href="/account/login" className="text-brand link-underline">
+          <Link href="/account/login" className="tap text-brand link-underline">
             {t.nav.login}
           </Link>
         </span>

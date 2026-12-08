@@ -1,35 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Minus, Plus, X, ArrowRight, Tag } from "lucide-react";
+import { Minus, Plus, X, ArrowRight } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { useLocale } from "@/lib/locale-provider";
 import { formatIDR } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/products/page-header";
+import { concernIcon } from "@/lib/concern-icons";
+import { PromoField, usePromo } from "@/components/cart/promo";
+import type { Concern } from "@/lib/data";
 
-export function CartView() {
+export function CartView({ concerns }: { concerns: Concern[] }) {
   const { t, locale } = useLocale();
   const lines = useCart((s) => s.lines);
   const setQty = useCart((s) => s.setQty);
   const remove = useCart((s) => s.remove);
   const subtotal = lines.reduce((n, l) => n + l.qty * l.price, 0);
 
-  const [code, setCode] = useState("");
-  const [discount, setDiscount] = useState(0);
-  const [applied, setApplied] = useState<string | null>(null);
-
-  const apply = () => {
-    if (code.trim().toUpperCase() === "ONGR01") {
-      setDiscount(15000);
-      setApplied("ONGR01");
-    } else if (code.trim()) {
-      setDiscount(0);
-      setApplied("invalid");
-    }
-  };
-
+  const promo = usePromo();
+  const discount = promo.status === "applied" ? promo.discount : 0;
   const total = Math.max(0, subtotal - discount);
 
   if (lines.length === 0) {
@@ -42,9 +32,37 @@ export function CartView() {
               ? ["Keranjangmu", "masih kosong,", "yuk mulai."]
               : ["Your cart is", "still empty,", "let's start."]
           }
+          subtitle={
+            locale === "id"
+              ? "Belum tahu mulai dari mana? Pilih yang lagi dialami kulitmu, kami tunjukkan produk yang cocok."
+              : "Not sure where to start? Pick what your skin is doing and we'll show you what fits."
+          }
         />
-        <section className="container-bleed py-16">
-          <Button asChild size="lg" shape="pill">
+        <section className="container-bleed py-12 lg:py-16">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-t border-line">
+            {concerns.map((c) => {
+              const Icon = concernIcon(c.icon);
+              return (
+                <li key={c.slug} className="border-b border-line lg:border-b-0 lg:border-r lg:last:border-r-0">
+                  <Link
+                    href={`/products?concern=${c.slug}`}
+                    className="group flex h-full gap-3 py-5 lg:px-5 lg:first:pl-0 transition-colors hover:text-brand"
+                  >
+                    <Icon aria-hidden className="mt-1 h-4 w-4 shrink-0 text-brand" />
+                    <span>
+                      <span className="block font-display text-xl tracking-tight">{c.name[locale]}</span>
+                      <span className="mt-1 block text-sm text-ink-muted">{c.short[locale]}</span>
+                    </span>
+                    <ArrowRight
+                      aria-hidden
+                      className="ml-auto mt-1.5 h-4 w-4 shrink-0 opacity-0 -translate-x-1 transition-[opacity,transform] duration-300 ease-out-quart group-hover:opacity-100 group-hover:translate-x-0"
+                    />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <Button asChild size="lg" shape="pill" className="mt-10">
             <Link href="/products">{t.cart.browse}</Link>
           </Button>
         </section>
@@ -145,7 +163,11 @@ export function CartView() {
               <div className="space-y-3 text-sm">
                 <Row label={t.cart.subtotal} value={formatIDR(subtotal)} />
                 {discount > 0 && (
-                  <Row label={`${t.cart.discount} (${applied})`} value={`− ${formatIDR(discount)}`} accent />
+                  <Row
+                    label={`${t.cart.discount} (${promo.status === "applied" ? promo.code : ""})`}
+                    value={`− ${formatIDR(discount)}`}
+                    accent
+                  />
                 )}
                 <Row label={t.cart.shipping} value={t.cart.shippingNote} muted />
               </div>
@@ -156,32 +178,7 @@ export function CartView() {
               </div>
 
               <div className="mt-6">
-                <label className="eyebrow text-ink-soft block mb-2">{t.cart.voucher}</label>
-                <div className="flex items-center border-b border-ink/20 focus-within:border-brand transition-colors">
-                  <Tag className="h-4 w-4 text-ink-soft mr-2" />
-                  <input
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    placeholder="ONGR01"
-                    className="flex-1 bg-transparent py-2.5 text-sm outline-none placeholder:text-ink-soft uppercase tracking-widest"
-                  />
-                  <button
-                    onClick={apply}
-                    className="text-eyebrow text-brand hover:text-brand-ink transition-colors px-2"
-                  >
-                    {t.cart.apply}
-                  </button>
-                </div>
-                {applied === "invalid" && (
-                  <p className="mt-1.5 text-xs text-brand">
-                    {locale === "id" ? "Kode tidak valid." : "Invalid code."}
-                  </p>
-                )}
-                {applied === "ONGR01" && (
-                  <p className="mt-1.5 text-xs text-brand">
-                    {locale === "id" ? "Kode diterapkan." : "Code applied."}
-                  </p>
-                )}
+                <PromoField state={promo} />
               </div>
 
               <Button asChild size="lg" className="w-full mt-7">

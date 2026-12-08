@@ -4,9 +4,11 @@ import { useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { useLocale } from "@/lib/locale-provider";
 import { Reveal } from "@/components/common/scroll-reveal";
+import { useHomeContent } from "@/components/home/home-content-provider";
 
 export function Newsletter() {
   const { t } = useLocale();
+  const { content, l } = useHomeContent();
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
 
@@ -15,11 +17,11 @@ export function Newsletter() {
       <div className="container-bleed py-16 lg:py-24">
         <div className="grid grid-cols-12 gap-x-6 gap-y-8 items-center">
           <Reveal className="col-span-12 md:col-span-7">
-            <div className="eyebrow text-brand">{t.home.newsletter.eyebrow}</div>
+            <div className="eyebrow text-brand">{l(content.newsletter.eyebrow)}</div>
             <h2 className="mt-3 font-display text-3xl md:text-5xl tracking-tight balance">
-              {t.home.newsletter.title}
+              {l(content.newsletter.title)}
             </h2>
-            <p className="mt-4 text-ink-muted max-w-prose pretty">{t.home.newsletter.subtitle}</p>
+            <p className="mt-4 text-ink-muted max-w-prose pretty">{l(content.newsletter.subtitle)}</p>
           </Reveal>
 
           <Reveal className="col-span-12 md:col-span-5" delay={0.05}>
@@ -48,7 +50,7 @@ export function Newsletter() {
                   type="submit"
                   className="inline-flex items-center gap-2 pl-4 py-3 text-sm font-medium text-brand hover:text-brand-ink transition-colors"
                 >
-                  {t.home.newsletter.cta}
+                  {l(content.newsletter.cta)}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </form>

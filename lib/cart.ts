@@ -15,6 +15,9 @@ export type CartLine = {
 
 type CartState = {
   lines: CartLine[];
+  /** Promo code the shopper entered; validated and priced on the server. */
+  promoCode: string | null;
+  setPromo: (code: string | null) => void;
   open: boolean;
   setOpen: (v: boolean) => void;
   add: (line: Omit<CartLine, "qty">, qty?: number) => void;
@@ -29,6 +32,8 @@ export const useCart = create<CartState>()(
   persist(
     (set, get) => ({
       lines: [],
+      promoCode: null,
+      setPromo: (code) => set({ promoCode: code }),
       open: false,
       setOpen: (v) => set({ open: v }),
       add: (line, qty = 1) =>
@@ -47,13 +52,13 @@ export const useCart = create<CartState>()(
           lines: qty <= 0 ? s.lines.filter((l) => l.id !== id) : s.lines.map((l) => (l.id === id ? { ...l, qty } : l)),
         })),
       remove: (id) => set((s) => ({ lines: s.lines.filter((l) => l.id !== id) })),
-      clear: () => set({ lines: [] }),
+      clear: () => set({ lines: [], promoCode: null }),
       count: () => get().lines.reduce((n, l) => n + l.qty, 0),
       subtotal: () => get().lines.reduce((n, l) => n + l.qty * l.price, 0),
     }),
     {
       name: "pw.cart",
-      partialize: (s) => ({ lines: s.lines }),
+      partialize: (s) => ({ lines: s.lines, promoCode: s.promoCode }),
     },
   ),
 );

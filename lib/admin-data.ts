@@ -1,4 +1,4 @@
-import { products } from "@/lib/data";
+import type { Product } from "@/lib/data";
 
 export type OrderStatus =
   | "unpaid"
@@ -33,17 +33,6 @@ export type Customer = {
   tier: "Member" | "Reguler" | "VIP";
 };
 
-export type Discount = {
-  id: string;
-  code: string;
-  description: string;
-  type: "percent" | "fixed" | "shipping";
-  value: number;
-  used: number;
-  cap: number;
-  active: boolean;
-  expiresAt: string;
-};
 
 export type AdminUser = {
   id: string;
@@ -174,74 +163,20 @@ export const customers: Customer[] = ORDER_NAMES.map((c, i) => ({
   tier: rng() > 0.85 ? "VIP" : rng() > 0.45 ? "Reguler" : "Member",
 }));
 
-export const discounts: Discount[] = [
-  {
-    id: "d-001",
-    code: "ONGR01",
-    description: "Subsidi ongkir nasional",
-    type: "shipping",
-    value: 15000,
-    used: 248,
-    cap: 1000,
-    active: true,
-    expiresAt: "2026-12-31",
-  },
-  {
-    id: "d-002",
-    code: "PWGLOW",
-    description: "Diskon 15% paket bundling",
-    type: "percent",
-    value: 15,
-    used: 64,
-    cap: 200,
-    active: true,
-    expiresAt: "2026-06-30",
-  },
-  {
-    id: "d-003",
-    code: "PELAJAR10",
-    description: "Diskon Rp 10.000 untuk pelajar (KTP/Kartu Pelajar)",
-    type: "fixed",
-    value: 10_000,
-    used: 412,
-    cap: 1500,
-    active: true,
-    expiresAt: "2026-08-17",
-  },
-  {
-    id: "d-004",
-    code: "WELCOME",
-    description: "Welcome new member, diskon 20%",
-    type: "percent",
-    value: 20,
-    used: 38,
-    cap: 100,
-    active: true,
-    expiresAt: "2026-12-31",
-  },
-  {
-    id: "d-005",
-    code: "RAMADHAN26",
-    description: "Promo Ramadhan 25% (kadaluwarsa)",
-    type: "percent",
-    value: 25,
-    used: 156,
-    cap: 250,
-    active: false,
-    expiresAt: "2026-04-09",
-  },
-];
 
-// Top selling products derived from real product list
-export const topProducts = products.slice(0, 5).map((p, i) => ({
-  id: p.id,
-  name: p.name,
-  image: p.images[0],
-  category: p.category,
-  unitsSold: 480 - i * 87 + Math.floor(rng() * 60),
-  revenue: (480 - i * 87) * p.price,
-  stockLevel: p.id === "p02" ? "low" : p.id === "p05" ? "out" : "ok",
-}));
+// Top selling products: real catalog rows from the DB, mock sales figures (deterministic).
+export function buildTopProducts(products: Product[]) {
+  const r = seedRand(7);
+  return products.slice(0, 5).map((p, i) => ({
+    id: p.id,
+    name: p.name,
+    image: p.images[0],
+    category: p.category,
+    unitsSold: 480 - i * 87 + Math.floor(r() * 60),
+    revenue: (480 - i * 87) * p.price,
+    stockLevel: p.id === "p02" ? "low" : p.id === "p05" ? "out" : "ok",
+  }));
+}
 
 export const formatRupiah = (n: number) =>
   `Rp ${n.toLocaleString("id-ID", { maximumFractionDigits: 0 })}`;

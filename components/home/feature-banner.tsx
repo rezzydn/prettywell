@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { banners } from "@/lib/data";
+import type { Banner } from "@/lib/data";
 import { useLocale } from "@/lib/locale-provider";
 import { Reveal } from "@/components/common/scroll-reveal";
 import { ParallaxImage } from "@/components/common/parallax";
 
-export function FeatureBanner() {
+export function FeatureBanner({ banner }: { banner: Banner }) {
   const { locale } = useLocale();
-  const banner = banners[0];
 
   return (
     <section className="bg-brand text-paper relative overflow-hidden">
@@ -18,15 +17,16 @@ export function FeatureBanner() {
           <Reveal className="col-span-12 lg:col-span-6 lg:order-2">
             <ParallaxImage
               src={banner.image}
-              className="aspect-[4/5] sm:aspect-[5/4] lg:aspect-square"
-              speed={0.18}
+              alt={banner.title[locale].replace(/\s+/g, " ")}
+              className="aspect-square w-full max-w-[560px] mx-auto lg:mr-0 bg-paper"
+              fit="contain"
             />
           </Reveal>
 
           <div className="col-span-12 lg:col-span-6 lg:pr-10">
             <Reveal>
               <div className="eyebrow text-paper/70">{banner.eyebrow[locale]}</div>
-              <h2 className="mt-4 font-display text-4xl md:text-6xl lg:text-7xl leading-[0.95] tracking-tight whitespace-pre-line">
+              <h2 className="mt-4 font-display text-4xl md:text-6xl lg:text-7xl leading-[0.95] tracking-tight whitespace-pre-line text-paper">
                 {banner.title[locale]}
               </h2>
               <p className="mt-7 text-paper/80 max-w-md leading-relaxed">

@@ -8,11 +8,35 @@ type DictShape = {
     subtitle: string;
     ctaShop: string;
     ctaConsult: string;
-    benefits: { title: string; items: { kicker: string; label: string; body: string }[] };
-    categories: { eyebrow: string; title: string; seeAll: string };
-    concerns: { eyebrow: string; title: string; subtitle: string };
-    bundle: { eyebrow: string; title: string; cta: string };
-    services: { title: string; items: { title: string; sub: string; body: string }[] };
+    reviews: (count: string) => string;
+    finder: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      matches: (n: number) => string;
+      seeAll: (concern: string) => string;
+      empty: string;
+    };
+    range: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      keyIngredients: string;
+      why: string;
+      details: string;
+      seeAll: string;
+    };
+    bundle: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      upTo: (pct: number) => string;
+      save: string;
+      normally: string;
+      add: string;
+      cta: string;
+    };
+    assurance: { title: string; items: { title: string; body: string }[] };
     marketplaces: { eyebrow: string; title: string };
     newsletter: { eyebrow: string; title: string; subtitle: string; placeholder: string; cta: string };
   };
@@ -61,77 +85,60 @@ export const dict: Record<Locale, DictShape> = {
       search: "Cari produk, concern, ritual...",
     },
     home: {
-      eyebrow: "Skincare anak muda Indonesia",
+      eyebrow: "Skincare lokal, harga masuk akal",
       title: ["Formula jujur,", "hasil yang berani."],
       subtitle:
-        "Lima produk pilihan yang merawat skin barrier dan memudarkan bekas jerawat. Diracik di Indonesia, harga ramah pelajar.",
+        "Rangkaian kecil yang fokus merawat skin barrier dan memudarkan bekas jerawat. Diracik di Indonesia, harganya tetap bersahabat.",
       ctaShop: "Belanja Katalog",
       ctaConsult: "Konsultasi Kulit",
-      benefits: {
-        title: "Tenang, kami pikirin yang penting.",
-        items: [
-          {
-            kicker: "Subsidi ongkir",
-            label: "ONGR01",
-            body: "Pakai kode di checkout, ongkir kami yang tanggung sebagian.",
-          },
-          {
-            kicker: "Harga official",
-            label: "100% asli",
-            body: "Tidak ada markup reseller, langsung dari brand.",
-          },
-          {
-            kicker: "Konsultasi gratis",
-            label: "Sen-Sab, 09–16 WIB",
-            body: "Tanya beauty advisor kami sebelum kamu beli.",
-          },
-        ],
-      },
-      categories: {
-        eyebrow: "Pilih sesuai ritualmu",
-        title: "Tiga rak pendek, semua yang kamu butuhkan.",
-        seeAll: "Lihat semua",
-      },
-      concerns: {
-        eyebrow: "Solusi masalah kulit",
-        title: "Kulit kamu sedang cerita apa?",
+      reviews: (count) => `dari ${count} ulasan`,
+      finder: {
+        eyebrow: "Mulai dari kulitmu",
+        title: "Kulit kamu lagi kenapa?",
         subtitle:
-          "Pilih concern di bawah. Kami tunjukkan ritual paling masuk akal, bukan yang termahal.",
+          "Pilih satu concern. Kami tunjukkan produk yang paling masuk akal, bukan yang paling mahal.",
+        matches: (n) => `${n} produk cocok`,
+        seeAll: (concern) => `Lihat semua untuk ${concern}`,
+        empty: "Belum ada produk untuk concern ini.",
+      },
+      range: {
+        eyebrow: "Rangkaian lengkap",
+        title: "Sedikit produk, masing-masing ada alasannya.",
+        subtitle: "Kandungan kuncinya kami tulis di depan, bukan di balik kemasan.",
+        keyIngredients: "Kandungan kunci",
+        why: "Kenapa ini bekerja",
+        details: "Lihat detail produk",
+        seeAll: "Lihat katalog",
       },
       bundle: {
         eyebrow: "Paket bundle",
-        title: "Tiga langkah. Satu kotak. Hemat sampai 25%.",
+        title: "Rutinitas lengkap, harga lebih ringan.",
+        subtitle: "Harga bundle selalu di bawah total harga satuannya. Selisihnya kami tulis apa adanya.",
+        upTo: (pct) => `Hemat sampai ${pct}%`,
+        save: "Hemat",
+        normally: "Normalnya",
+        add: "Tambah",
         cta: "Lihat semua bundle",
       },
-      services: {
+      assurance: {
         title: "Belanja tenang.",
         items: [
-          {
-            title: "Customer Care",
-            sub: "Butuh bantuan?",
-            body: "Tim kami menjawab DM dalam 1 jam pada jam kerja, lewat WhatsApp atau Instagram.",
-          },
-          {
-            title: "Pembayaran aman",
-            sub: "Cepat & terpercaya",
-            body: "Diproses lewat Midtrans. Mendukung VA, e-wallet, kartu, dan QRIS.",
-          },
-          {
-            title: "Pengembalian mudah",
-            sub: "Gratis 7 hari",
-            body: "Jika produkmu tidak sesuai pesanan, kami tanggung biaya kirim balik.",
-          },
+          { title: "Potongan Rp15.000", body: "Pakai kode ONGR01 di keranjang atau checkout, langsung terpotong dari totalmu." },
+          { title: "Harga official", body: "100% asli, langsung dari brand tanpa markup reseller." },
+          { title: "Konsultasi gratis", body: "Tanya beauty advisor kami, Senin sampai Sabtu, 09.00 sampai 16.00 WIB." },
+          { title: "Pembayaran aman", body: "Diproses Xendit: VA, e-wallet, QRIS, kartu, atau COD." },
+          { title: "Retur 7 hari", body: "Produk tidak sesuai pesanan? Ongkir kirim balik kami tanggung." },
         ],
       },
       marketplaces: {
         eyebrow: "Tersedia juga di",
-        title: "Beli di marketplace favoritmu.",
+        title: "Lebih nyaman belanja di marketplace?",
       },
       newsletter: {
         eyebrow: "Surat dari Prettywell",
         title: "Tips skincare jujur, sebulan sekali.",
         subtitle:
-          "Tanpa spam, tanpa hard-selling. Hanya rutinitas, behind-the-scene formulasi, dan promo pelajar.",
+          "Tanpa spam, tanpa hard-selling. Hanya rutinitas, behind-the-scene formulasi, dan promo khusus pelanggan.",
         placeholder: "kamu@email.com",
         cta: "Berlangganan",
       },
@@ -187,7 +194,7 @@ export const dict: Record<Locale, DictShape> = {
       loginTitle: "Masuk ke akunmu",
       loginSubtitle: "Lanjutkan ritualmu, simpan alamat, dan track paket.",
       registerTitle: "Buat akun Prettywell",
-      registerSubtitle: "Daftar gratis. Dapatkan promo pelajar dan poin di setiap pembelian.",
+      registerSubtitle: "Daftar gratis. Dapat promo member dan poin di setiap pembelian.",
       email: "Email",
       password: "Password",
       name: "Nama lengkap",
@@ -198,7 +205,7 @@ export const dict: Record<Locale, DictShape> = {
       forgot: "Lupa password?",
     },
     footer: {
-      tagline: "#SkincareUntukPelajar. Diracik di Indonesia, untuk kulit muda.",
+      tagline: "Formula jujur, harga masuk akal. Diracik di Kediri, Jawa Timur.",
       explore: "Jelajahi",
       help: "Bantuan",
       brand: "Brand",
@@ -237,77 +244,60 @@ export const dict: Record<Locale, DictShape> = {
       search: "Search products, concerns, rituals...",
     },
     home: {
-      eyebrow: "Skincare young Indonesia trusts",
+      eyebrow: "Local skincare, sensible prices",
       title: ["Honest formulas,", "louder results."],
       subtitle:
-        "Five hero products that care for your skin barrier and fade acne marks. Formulated in Indonesia, priced for students.",
+        "A small range focused on caring for your skin barrier and fading acne marks. Formulated in Indonesia, priced like a friend would.",
       ctaShop: "Shop the catalog",
       ctaConsult: "Skin consultation",
-      benefits: {
-        title: "We sweat the small stuff.",
-        items: [
-          {
-            kicker: "Shipping subsidy",
-            label: "ONGR01",
-            body: "Use the code at checkout, we cover part of the shipping.",
-          },
-          {
-            kicker: "Official price",
-            label: "100% authentic",
-            body: "No reseller markup, straight from the brand.",
-          },
-          {
-            kicker: "Free consultation",
-            label: "Mon–Sat, 9am–4pm",
-            body: "Talk to our beauty advisor before you spend a rupiah.",
-          },
-        ],
-      },
-      categories: {
-        eyebrow: "Pick your ritual",
-        title: "Three short shelves, everything you need.",
-        seeAll: "See all",
-      },
-      concerns: {
-        eyebrow: "Skin concerns",
-        title: "What is your skin telling you?",
+      reviews: (count) => `from ${count} reviews`,
+      finder: {
+        eyebrow: "Start with your skin",
+        title: "What is your skin up to?",
         subtitle:
-          "Pick a concern below, we will show you the most reasonable ritual, not the most expensive one.",
+          "Pick one concern. We will show you the most sensible products, not the most expensive ones.",
+        matches: (n) => `${n} ${n === 1 ? "match" : "matches"}`,
+        seeAll: (concern) => `See everything for ${concern}`,
+        empty: "No products for this concern yet.",
+      },
+      range: {
+        eyebrow: "The full range",
+        title: "Few products, each with a reason.",
+        subtitle: "Key ingredients up front, not hidden on the back of the box.",
+        keyIngredients: "Key ingredients",
+        why: "Why it works",
+        details: "View product details",
+        seeAll: "Browse the catalog",
       },
       bundle: {
         eyebrow: "Bundles",
-        title: "Three steps. One box. Save up to 25%.",
+        title: "A full routine, a lighter price.",
+        subtitle: "A bundle always costs less than its parts. We show the exact difference.",
+        upTo: (pct) => `Save up to ${pct}%`,
+        save: "Save",
+        normally: "Normally",
+        add: "Add",
         cta: "See all bundles",
       },
-      services: {
+      assurance: {
         title: "Shop with peace of mind.",
         items: [
-          {
-            title: "Customer care",
-            sub: "Need help?",
-            body: "Our team replies within one hour during business hours, on WhatsApp or Instagram.",
-          },
-          {
-            title: "Secure payment",
-            sub: "Fast & trusted",
-            body: "Processed by Midtrans. Supports VA, e-wallet, card, and QRIS.",
-          },
-          {
-            title: "Easy returns",
-            sub: "Free, within 7 days",
-            body: "If your product is not as ordered, we cover the return shipping.",
-          },
+          { title: "Rp15,000 off", body: "Use code ONGR01 in your cart or at checkout and it comes straight off your total." },
+          { title: "Official price", body: "100% authentic, straight from the brand, no reseller markup." },
+          { title: "Free consultation", body: "Ask our beauty advisor, Monday to Saturday, 9am to 4pm Jakarta time." },
+          { title: "Secure payment", body: "Processed by Xendit: VA, e-wallets, QRIS, cards, or COD." },
+          { title: "7-day returns", body: "Not what you ordered? We cover the return shipping." },
         ],
       },
       marketplaces: {
         eyebrow: "Also available on",
-        title: "Buy from your favorite marketplace.",
+        title: "Prefer shopping on a marketplace?",
       },
       newsletter: {
         eyebrow: "A letter from Prettywell",
         title: "Honest skincare tips, once a month.",
         subtitle:
-          "No spam, no hard sell. Just routines, formulation behind-the-scenes, and student promos.",
+          "No spam, no hard sell. Just routines, formulation behind-the-scenes, and subscriber-only promos.",
         placeholder: "you@email.com",
         cta: "Subscribe",
       },
@@ -363,7 +353,7 @@ export const dict: Record<Locale, DictShape> = {
       loginTitle: "Sign in to your account",
       loginSubtitle: "Continue your ritual, save addresses, and track packages.",
       registerTitle: "Create your Prettywell account",
-      registerSubtitle: "Free. Get student promos and points on every purchase.",
+      registerSubtitle: "Free. Get member promos and points on every purchase.",
       email: "Email",
       password: "Password",
       name: "Full name",
@@ -374,7 +364,7 @@ export const dict: Record<Locale, DictShape> = {
       forgot: "Forgot password?",
     },
     footer: {
-      tagline: "#SkincareForStudents. Formulated in Indonesia, for young skin.",
+      tagline: "Honest formulas, sensible prices. Made in Kediri, East Java.",
       explore: "Explore",
       help: "Help",
       brand: "Brand",

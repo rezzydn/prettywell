@@ -17,21 +17,21 @@ const config: Config = {
     },
     extend: {
       colors: {
-        paper: "var(--paper)",
-        surface: "var(--surface)",
-        ink: "var(--ink)",
-        "ink-muted": "var(--ink-muted)",
-        "ink-soft": "var(--ink-soft)",
-        line: "var(--line)",
+        paper: token("--paper"),
+        surface: token("--surface"),
+        ink: token("--ink"),
+        "ink-muted": token("--ink-muted"),
+        "ink-soft": token("--ink-soft"),
+        line: token("--line"),
         brand: {
-          DEFAULT: "var(--brand)",
-          ink: "var(--brand-ink)",
-          soft: "var(--brand-soft)",
-          tint: "var(--brand-tint)",
+          DEFAULT: token("--brand"),
+          ink: token("--brand-ink"),
+          soft: token("--brand-soft"),
+          tint: token("--brand-tint"),
         },
-        peach: "var(--peach)",
-        sage: "var(--sage)",
-        bone: "var(--bone)",
+        peach: token("--peach"),
+        sage: token("--sage"),
+        bone: token("--bone"),
       },
       fontFamily: {
         display: ["var(--font-display)", "Georgia", "serif"],
@@ -81,3 +81,15 @@ const config: Config = {
 };
 
 export default config;
+
+/**
+ * Colour tokens are OKLCH CSS variables. Plain `var(--x)` colours make Tailwind silently
+ * drop opacity modifiers (`bg-paper/20`), so mix with transparent when one is used.
+ */
+function token(name: string): string {
+  // Function colours are supported at runtime but missing from Tailwind's config type.
+  return (({ opacityValue }: { opacityValue?: string }) =>
+    opacityValue === undefined || opacityValue === "1"
+      ? `var(${name})`
+      : `color-mix(in oklch, var(${name}) calc(${opacityValue} * 100%), transparent)`) as unknown as string;
+}

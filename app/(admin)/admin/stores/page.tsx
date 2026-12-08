@@ -3,6 +3,7 @@ import { MapPin, Phone, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { stores } from "@/lib/data";
+import { assetUrl } from "@/lib/assets";
 
 export const metadata = { title: "Toko Offline" };
 
@@ -29,7 +30,7 @@ export default function AdminStoresPage() {
           >
             <div className="aspect-[4/3] bg-bone overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={s.image} alt={s.name} className="h-full w-full object-cover" />
+              <img src={assetUrl(s.image)} alt={s.name} className="h-full w-full object-cover" />
             </div>
             <div className="p-5 flex-1 flex flex-col">
               <div className="text-[10px] uppercase tracking-[0.22em] text-ink-soft font-medium">
@@ -48,7 +49,7 @@ export default function AdminStoresPage() {
               </div>
               <div className="mt-auto pt-4 border-t border-line flex items-center justify-between text-[12px]">
                 <span className="text-ink-soft">{s.city}</span>
-                <Link href="#" className="link-underline text-ink hover:text-brand">
+                <Link href="#" className="link-underline tap text-ink hover:text-brand">
                   Edit detail
                 </Link>
               </div>

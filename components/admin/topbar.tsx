@@ -1,8 +1,13 @@
 "use client";
 
-import { Bell, Command, Search } from "lucide-react";
+import { useState } from "react";
+import { Bell, LogOut, Menu } from "lucide-react";
+import { logout } from "@/app/(admin-auth)/admin/login/actions";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import type { NavCounts } from "@/lib/admin-counts";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { SidebarNav } from "@/components/admin/sidebar";
 
 const labelMap: Record<string, string> = {
   admin: "Studio",
@@ -10,20 +15,43 @@ const labelMap: Record<string, string> = {
   products: "Produk",
   customers: "Pelanggan",
   discounts: "Diskon",
+  homepage: "Beranda",
   banners: "Banner",
+  new: "Baru",
   stores: "Toko Offline",
   concerns: "Concerns",
   settings: "Pengaturan",
 };
 
-export function AdminTopbar() {
+export function AdminTopbar({ counts, username }: { counts: NavCounts; username: string }) {
   const pathname = usePathname();
   const segments = pathname.split("/").filter(Boolean);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-30 h-16 bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/75 border-b border-line">
-      <div className="h-full px-6 lg:px-8 flex items-center gap-4">
+      <div className="h-full px-3 sm:px-6 lg:px-8 flex items-center gap-4">
+        {/* Mobile: the same nav as the desktop rail, in a drawer */}
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetTrigger asChild>
+            <button
+              type="button"
+              aria-label="Buka menu"
+              className="lg:hidden h-11 w-11 inline-flex items-center justify-center text-ink hover:bg-bone transition-colors"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          </SheetTrigger>
+          <SheetContent side="left" hideClose className="p-0 w-[288px] max-w-[85vw] bg-brand border-none">
+            <SheetTitle className="sr-only">Menu Studio</SheetTitle>
+            <SidebarNav counts={counts} username={username} onNavigate={() => setMenuOpen(false)} />
+          </SheetContent>
+        </Sheet>
+
         {/* Breadcrumb */}
+        <span className="md:hidden font-medium text-ink truncate">
+          {labelMap[segments[segments.length - 1]] ?? capitalize(segments[segments.length - 1] ?? "")}
+        </span>
         <nav aria-label="Breadcrumb" className="hidden md:flex items-center text-[13px] text-ink-soft min-w-0">
           {segments.map((seg, i) => {
             const path = "/" + segments.slice(0, i + 1).join("/");
@@ -38,7 +66,7 @@ export function AdminTopbar() {
                 ) : (
                   <Link
                     href={path}
-                    className="hover:text-ink truncate transition-colors"
+                    className="tap hover:text-ink truncate transition-colors"
                   >
                     {labelMap[seg] ?? capitalize(seg)}
                   </Link>
@@ -48,44 +76,37 @@ export function AdminTopbar() {
           })}
         </nav>
 
-        {/* Search (cmd+k) */}
-        <div className="ml-auto flex items-center gap-3">
-          <button
-            type="button"
-            className="hidden md:inline-flex items-center gap-2 h-9 pl-3 pr-2 min-w-[260px] bg-bone/60 hover:bg-bone border border-line text-[13px] text-ink-soft transition-colors"
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          {/* Orders needing action: the dot only shows when there are some */}
+          <Link
+            href="/admin/orders"
+            aria-label={counts.orders?.tone === "alert" ? counts.orders.title : "Pesanan"}
+            title={counts.orders?.tone === "alert" ? counts.orders.title : "Pesanan"}
+            className="relative h-10 w-10 inline-flex items-center justify-center text-ink hover:bg-bone transition-colors"
           >
-            <Search className="h-3.5 w-3.5" />
-            <span className="flex-1 text-left">Cari pesanan, produk, pelanggan…</span>
-            <kbd className="inline-flex items-center gap-0.5 text-[10px] tracking-wider text-ink-soft/70 bg-paper px-1.5 py-0.5 border border-line">
-              <Command className="h-3 w-3" />K
-            </kbd>
-          </button>
-
-          <button
-            type="button"
-            className="md:hidden h-9 w-9 inline-flex items-center justify-center text-ink hover:bg-bone transition-colors"
-            aria-label="Search"
-          >
-            <Search className="h-4 w-4" />
-          </button>
-
-          {/* Notifications */}
-          <button
-            type="button"
-            className="relative h-9 w-9 inline-flex items-center justify-center text-ink hover:bg-bone transition-colors"
-            aria-label="Notifications"
-          >
-            <Bell className="h-4 w-4" />
-            <span className="absolute top-2 right-2 h-1.5 w-1.5 bg-peach rounded-full" />
-          </button>
+            <Bell className="h-4 w-4" aria-hidden />
+            {counts.orders?.tone === "alert" && (
+              <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-brand ring-2 ring-paper" aria-hidden />
+            )}
+          </Link>
 
           {/* View site */}
           <Link
             href="/"
-            className="hidden md:inline-flex items-center gap-1.5 h-9 px-3 text-[12px] text-ink-soft hover:text-ink hover:bg-bone transition-colors border border-line"
+            className="hidden sm:inline-flex items-center gap-1.5 h-10 px-3 text-[13px] text-ink-muted hover:text-ink hover:bg-bone transition-colors border border-line"
           >
             Lihat situs
           </Link>
+
+          <form action={logout}>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 h-10 px-3 text-[13px] text-ink-muted hover:text-ink hover:bg-bone transition-colors border border-line"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden />
+              Keluar
+            </button>
+          </form>
         </div>
       </div>
     </header>

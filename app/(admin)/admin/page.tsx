@@ -20,10 +20,14 @@ import {
   orders,
   orderStatusLabel,
   revenueSeries,
-  topProducts,
+  buildTopProducts,
 } from "@/lib/admin-data";
+import { listProducts } from "@/lib/catalog";
 
-export default function AdminDashboardPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AdminDashboardPage() {
+  const topProducts = buildTopProducts(await listProducts());
   const totalRevenue = revenueSeries.reduce((s, d) => s + d.revenue, 0);
   const totalOrders = revenueSeries.reduce((s, d) => s + d.orders, 0);
   const newCustomers = 18;
@@ -157,20 +161,20 @@ export default function AdminDashboardPage() {
             </div>
             <Link
               href="/admin/orders"
-              className="text-[12px] text-ink-soft hover:text-ink link-underline"
+              className="inline-flex min-h-11 items-center text-[12px] text-ink-soft hover:text-ink link-underline"
             >
               Semua pesanan
             </Link>
           </div>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full text-[13px]">
               <thead>
                 <tr className="text-left text-[10px] uppercase tracking-[0.18em] text-ink-soft">
                   <th className="font-medium px-5 lg:px-6 py-3">Order</th>
-                  <th className="font-medium px-5 lg:px-6 py-3">Pelanggan</th>
+                  <th className="hidden sm:table-cell font-medium px-5 lg:px-6 py-3">Pelanggan</th>
                   <th className="font-medium px-5 lg:px-6 py-3">Status</th>
                   <th className="font-medium px-5 lg:px-6 py-3 text-right">Total</th>
-                  <th className="font-medium px-5 lg:px-6 py-3">Waktu</th>
+                  <th className="hidden md:table-cell font-medium px-5 lg:px-6 py-3">Waktu</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -181,15 +185,18 @@ export default function AdminDashboardPage() {
                       <td className="px-5 lg:px-6 py-3">
                         <Link
                           href={`/admin/orders`}
-                          className="font-medium text-ink hover:text-brand tabular-nums"
+                          className="tap font-medium text-ink hover:text-brand tabular-nums whitespace-nowrap"
                         >
                           {o.number}
                         </Link>
+                        <div className="sm:hidden text-[12px] text-ink truncate max-w-[150px] mt-0.5">
+                          {o.customer.name}
+                        </div>
                         <div className="text-[11px] text-ink-soft mt-0.5">
                           {o.items} item · {o.channel}
                         </div>
                       </td>
-                      <td className="px-5 lg:px-6 py-3">
+                      <td className="hidden sm:table-cell px-5 lg:px-6 py-3">
                         <div className="text-ink truncate max-w-[180px]">
                           {o.customer.name}
                         </div>
@@ -200,10 +207,10 @@ export default function AdminDashboardPage() {
                       <td className="px-5 lg:px-6 py-3">
                         <StatusPill tone={lbl.tone}>{lbl.id}</StatusPill>
                       </td>
-                      <td className="px-5 lg:px-6 py-3 text-right tabular-nums">
+                      <td className="px-5 lg:px-6 py-3 text-right tabular-nums whitespace-nowrap">
                         {formatRupiah(o.total)}
                       </td>
-                      <td className="px-5 lg:px-6 py-3 text-ink-soft tabular-nums whitespace-nowrap">
+                      <td className="hidden md:table-cell px-5 lg:px-6 py-3 text-ink-soft tabular-nums whitespace-nowrap">
                         {o.placedAt}
                       </td>
                     </tr>
@@ -226,7 +233,7 @@ export default function AdminDashboardPage() {
             </div>
             <Link
               href="/admin/products"
-              className="text-[12px] text-ink-soft hover:text-ink link-underline"
+              className="inline-flex min-h-11 items-center text-[12px] text-ink-soft hover:text-ink link-underline"
             >
               Semua
             </Link>
@@ -265,7 +272,7 @@ export default function AdminDashboardPage() {
           Studio Prettywell · Total pelanggan terdaftar:{" "}
           <span className="text-ink tabular-nums">{customers.length.toLocaleString("id-ID")}</span>
         </span>
-        <span className="tabular-nums text-ink-soft/70">
+        <span className="tabular-nums text-ink-soft">
           Sinkron terakhir · 10 Mei 2026, 14.42 WIB
         </span>
       </div>

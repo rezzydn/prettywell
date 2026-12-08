@@ -9,7 +9,7 @@ import { Reveal } from "@/components/common/scroll-reveal";
 const tiers = {
   id: [
     {
-      name: "Pelajar",
+      name: "Teman",
       price: "Gratis",
       tag: "Otomatis untuk semua akun",
       perks: [
@@ -34,14 +34,14 @@ const tiers = {
       tag: "Hanya untuk pembeli aktif",
       perks: [
         "Hingga 25% diskon eksklusif",
-        "Hadiah ulang tahun setiap bulan",
+        "Hadiah kecil di bulan ulang tahunmu",
         "Beta-test produk sebelum diluncurkan",
       ],
     },
   ],
   en: [
     {
-      name: "Student",
+      name: "Friend",
       price: "Free",
       tag: "Automatic for every account",
       perks: ["5% off your first order", "Access to monthly promos", "Free beauty advisor consult"],
@@ -60,7 +60,7 @@ const tiers = {
       name: "Inner Circle",
       price: "By invite",
       tag: "Active customers only",
-      perks: ["Up to 25% exclusive discount", "Birthday gift every month", "Beta-test products before launch"],
+      perks: ["Up to 25% exclusive discount", "A small gift in your birthday month", "Beta-test products before launch"],
     },
   ],
 };

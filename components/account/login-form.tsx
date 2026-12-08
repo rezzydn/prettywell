@@ -15,7 +15,7 @@ export function LoginForm() {
       bottom={
         <span>
           {t.account.noAccount}{" "}
-          <Link href="/account/register" className="text-brand link-underline">
+          <Link href="/account/register" className="tap text-brand link-underline">
             {t.nav.register}
           </Link>
         </span>
@@ -28,7 +28,7 @@ export function LoginForm() {
         <Field
           label={t.account.password}
           right={
-            <Link href="/account/login" className="text-eyebrow text-ink-soft hover:text-brand">
+            <Link href="/account/login" className="tap text-eyebrow text-ink-soft hover:text-brand">
               {t.account.forgot}
             </Link>
           }

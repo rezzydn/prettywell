@@ -100,7 +100,7 @@ export function OrdersView() {
 
       {/* Status tabs */}
       <div className="bg-paper border border-line">
-        <div className="overflow-x-auto scrollbar-hide">
+        <div className="relative overflow-x-auto scrollbar-hide">
           <div className="flex items-center min-w-max border-b border-line">
             {TABS.map((t) => {
               const active = tab === t.key;
@@ -207,19 +207,63 @@ export function OrdersView() {
           </div>
         )}
 
+        {/* Phones: stacked rows */}
+        <ul className="md:hidden divide-y divide-line">
+          {filtered.map((o) => {
+            const lbl = orderStatusLabel[o.status];
+            const isSel = selected.has(o.id);
+            return (
+              <li key={o.id} className={cn("flex gap-3 px-4 py-4", isSel && "bg-brand-tint")}>
+                <label className="-ml-2 -mt-2 inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
+                  <input
+                    type="checkbox"
+                    checked={isSel}
+                    onChange={() => toggleOne(o.id)}
+                    aria-label={`Pilih ${o.number}`}
+                    className="h-4 w-4 accent-ink"
+                  />
+                </label>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="font-medium tabular-nums whitespace-nowrap">{o.number}</span>
+                    <span className="font-medium tabular-nums whitespace-nowrap">{formatRupiah(o.total)}</span>
+                  </div>
+                  <div className="mt-0.5 truncate text-[13px] text-ink">{o.customer.name}</div>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-ink-soft">
+                    <StatusPill tone={lbl.tone}>{lbl.id}</StatusPill>
+                    <span>{o.channel}</span>
+                    <span aria-hidden>·</span>
+                    <span>{o.items} item</span>
+                    <span aria-hidden>·</span>
+                    <span className="tabular-nums">{o.placedAt}</span>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+          {filtered.length === 0 && (
+            <li className="px-5 py-16 text-center text-ink-soft">
+              <div className="font-display text-[18px] text-ink mb-1">Tidak ada hasil</div>
+              <div className="text-[13px]">Coba ubah filter atau kata kunci pencarian.</div>
+            </li>
+          )}
+        </ul>
+
         {/* Table */}
-        <div className="overflow-x-auto">
+        <div className="hidden md:block relative overflow-x-auto">
           <table className="w-full text-[13px]">
             <thead>
               <tr className="text-left text-[10px] uppercase tracking-[0.18em] text-ink-soft border-b border-line">
                 <th className="px-5 py-3 w-10">
-                  <input
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={toggleAll}
-                    aria-label="Select all"
-                    className="h-3.5 w-3.5 accent-ink"
-                  />
+                  <label className="-m-3 inline-flex h-11 w-11 cursor-pointer items-center justify-center">
+                    <input
+                      type="checkbox"
+                      checked={allSelected}
+                      onChange={toggleAll}
+                      aria-label="Pilih semua"
+                      className="h-4 w-4 accent-ink"
+                    />
+                  </label>
                 </th>
                 <th className="font-medium px-5 py-3">Pesanan</th>
                 <th className="font-medium px-5 py-3">Pelanggan</th>
@@ -243,18 +287,20 @@ export function OrdersView() {
                     )}
                   >
                     <td className="px-5 py-3">
-                      <input
-                        type="checkbox"
-                        checked={isSel}
-                        onChange={() => toggleOne(o.id)}
-                        aria-label={`Select ${o.number}`}
-                        className="h-3.5 w-3.5 accent-ink"
-                      />
+                      <label className="-m-3 inline-flex h-11 w-11 cursor-pointer items-center justify-center">
+                        <input
+                          type="checkbox"
+                          checked={isSel}
+                          onChange={() => toggleOne(o.id)}
+                          aria-label={`Pilih ${o.number}`}
+                          className="h-4 w-4 accent-ink"
+                        />
+                      </label>
                     </td>
                     <td className="px-5 py-3">
                       <Link
                         href={`/admin/orders`}
-                        className="font-medium text-ink hover:text-brand tabular-nums"
+                        className="tap font-medium text-ink hover:text-brand tabular-nums whitespace-nowrap"
                       >
                         {o.number}
                       </Link>
@@ -274,7 +320,7 @@ export function OrdersView() {
                     <td className="px-5 py-3">
                       <StatusPill tone={lbl.tone}>{lbl.id}</StatusPill>
                     </td>
-                    <td className="px-5 py-3 text-right tabular-nums">
+                    <td className="px-5 py-3 text-right tabular-nums whitespace-nowrap">
                       {formatRupiah(o.total)}
                     </td>
                     <td className="px-5 py-3 text-ink-soft tabular-nums whitespace-nowrap">
@@ -282,8 +328,8 @@ export function OrdersView() {
                     </td>
                     <td className="px-5 py-3 text-right">
                       <button
-                        className="h-7 w-7 inline-flex items-center justify-center text-ink-soft hover:text-ink hover:bg-bone transition-colors"
-                        aria-label="Order actions"
+                        className="h-9 w-9 inline-flex items-center justify-center text-ink-soft hover:text-ink hover:bg-bone transition-colors"
+                        aria-label="Aksi pesanan"
                       >
                         <MoreHorizontal className="h-4 w-4" />
                       </button>
@@ -311,11 +357,11 @@ export function OrdersView() {
             <span className="tabular-nums">{allOrders.length}</span> pesanan
           </span>
           <div className="inline-flex items-center gap-1">
-            <button className="h-7 px-2.5 border border-line hover:bg-bone transition-colors">
+            <button className="h-9 min-w-9 px-2.5 border border-line hover:bg-bone transition-colors">
               ←
             </button>
             <span className="px-2 tabular-nums">1 / 1</span>
-            <button className="h-7 px-2.5 border border-line hover:bg-bone transition-colors">
+            <button className="h-9 min-w-9 px-2.5 border border-line hover:bg-bone transition-colors">
               →
             </button>
           </div>

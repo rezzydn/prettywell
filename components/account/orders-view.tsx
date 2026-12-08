@@ -58,11 +58,11 @@ export function OrdersView() {
       <section className="container-bleed py-12">
         <div className="grid grid-cols-12 gap-x-6 gap-y-10">
           <aside className="col-span-12 lg:col-span-3">
-            <ul className="space-y-1 text-sm">
-              <li><Link href="/account/orders" className="font-medium text-brand">{t.nav.orders}</Link></li>
-              <li><Link href="/account/orders" className="text-ink hover:text-brand">{t.nav.tracking}</Link></li>
-              <li><Link href="/account/login" className="text-ink hover:text-brand">{locale === "id" ? "Profil" : "Profile"}</Link></li>
-              <li><Link href="/account/login" className="text-ink-soft hover:text-brand">{t.nav.logout}</Link></li>
+            <ul className="text-sm">
+              <li><Link href="/account/orders" className="block py-2.5 font-medium text-brand">{t.nav.orders}</Link></li>
+              <li><Link href="/account/orders" className="block py-2.5 text-ink hover:text-brand">{t.nav.tracking}</Link></li>
+              <li><Link href="/account/login" className="block py-2.5 text-ink hover:text-brand">{locale === "id" ? "Profil" : "Profile"}</Link></li>
+              <li><Link href="/account/login" className="block py-2.5 text-ink-soft hover:text-brand">{t.nav.logout}</Link></li>
             </ul>
           </aside>
 

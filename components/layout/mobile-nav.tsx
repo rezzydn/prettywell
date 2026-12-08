@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useLocale } from "@/lib/locale-provider";
-import { categories, concerns } from "@/lib/data";
+import type { Category, Concern } from "@/lib/data";
 import { LocaleSwitcher } from "@/components/common/locale-switcher";
 import { SheetClose } from "@/components/ui/sheet";
+import { assetUrl } from "@/lib/assets";
+import { concernIcon } from "@/lib/concern-icons";
+import type { LucideIcon } from "lucide-react";
 
-export function MobileNav() {
+export function MobileNav({ categories, concerns }: { categories: Category[]; concerns: Concern[] }) {
   const { t, locale } = useLocale();
 
   return (
@@ -14,7 +17,7 @@ export function MobileNav() {
       <div className="px-6 py-5 border-b border-line">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/logo/pwlogo.png"
+          src={assetUrl("logo/pwlogo.png")}
           alt="Prettywell"
           className="h-8 w-auto select-none"
           draggable={false}
@@ -22,8 +25,19 @@ export function MobileNav() {
       </div>
 
       <nav className="flex-1 overflow-y-auto py-4">
+        <Section title={locale === "id" ? "Kulit kamu lagi kenapa?" : "What is your skin doing?"}>
+          {concerns.map((c) => (
+            <Item
+              key={c.slug}
+              href={`/products?concern=${c.slug}`}
+              label={c.name[locale]}
+              icon={concernIcon(c.icon)}
+            />
+          ))}
+        </Section>
+
         <Section title={locale === "id" ? "Belanja" : "Shop"}>
-          <Item href="/products" label={t.nav.products} />
+          <Item href="/products" label={locale === "id" ? "Semua produk" : "All products"} />
           {categories.map((c) => (
             <Item
               key={c.slug}
@@ -31,12 +45,6 @@ export function MobileNav() {
               label={c.name[locale]}
               indent
             />
-          ))}
-        </Section>
-
-        <Section title={locale === "id" ? "Concern" : "Concerns"}>
-          {concerns.map((c) => (
-            <Item key={c.slug} href={`/products?concern=${c.slug}`} label={c.name[locale]} />
           ))}
         </Section>
 
@@ -72,17 +80,28 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Item({ href, label, indent }: { href: string; label: string; indent?: boolean }) {
+function Item({
+  href,
+  label,
+  indent,
+  icon: Icon,
+}: {
+  href: string;
+  label: string;
+  indent?: boolean;
+  icon?: LucideIcon;
+}) {
   return (
     <li>
       <SheetClose asChild>
         <Link
           href={href}
           className={
-            "block py-2.5 text-ink hover:text-brand transition-colors " +
+            "flex min-h-11 items-center gap-3 text-ink hover:text-brand transition-colors " +
             (indent ? "pl-8 pr-4 text-sm text-ink-muted" : "px-4 text-base")
           }
         >
+          {Icon && <Icon aria-hidden className="h-4 w-4 shrink-0 text-brand" />}
           {label}
         </Link>
       </SheetClose>

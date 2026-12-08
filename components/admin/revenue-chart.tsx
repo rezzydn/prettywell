@@ -58,7 +58,7 @@ export function RevenueChart() {
               key={p}
               type="button"
               className={
-                "h-7 px-2.5 transition-colors " +
+                "h-9 min-w-11 px-2.5 transition-colors " +
                 (i === 1
                   ? "bg-ink text-paper"
                   : "text-ink-soft hover:text-ink hover:bg-bone")
@@ -155,11 +155,11 @@ export function RevenueChart() {
               transform: "translateX(-50%) translateY(-110%)",
             }}
           >
-            <div className="text-paper/55 tracking-wide uppercase text-[9px]">
+            <div className="text-paper/80 tracking-wide uppercase text-[10px]">
               {formatDate(hover.date)}
             </div>
             <div className="tabular-nums">{formatRupiahShort(hover.revenue)}</div>
-            <div className="text-paper/65 text-[10px] tabular-nums">
+            <div className="text-paper/85 text-[11px] tabular-nums">
               {hover.orders} pesanan
             </div>
           </div>

@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Menu, Search, ShoppingBag, User } from "lucide-react";
+import { ChevronDown, Menu, ShoppingBag, User, type LucideIcon } from "lucide-react";
 import { useLocale } from "@/lib/locale-provider";
 import { useCart } from "@/lib/cart";
 import { LocaleSwitcher } from "@/components/common/locale-switcher";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { MobileNav } from "@/components/layout/mobile-nav";
-import { categories, concerns } from "@/lib/data";
+import type { Category, Concern } from "@/lib/data";
 import { cn } from "@/lib/utils";
+import { assetUrl } from "@/lib/assets";
+import { concernIcon } from "@/lib/concern-icons";
 
-export function Header() {
+export function Header({ categories, concerns }: { categories: Category[]; concerns: Concern[] }) {
   const { t, locale } = useLocale();
   const setOpen = useCart((s) => s.setOpen);
   const [count, setCount] = useState(0);
@@ -45,14 +47,14 @@ export function Header() {
           <Sheet>
             <SheetTrigger asChild>
               <button
-                className="lg:hidden -ml-1 p-1 text-ink hover:text-brand transition-colors"
-                aria-label="Open menu"
+                className="lg:hidden -ml-3 inline-flex h-11 w-11 items-center justify-center text-ink hover:text-brand transition-colors"
+                aria-label={locale === "id" ? "Buka menu" : "Open menu"}
               >
                 <Menu className="h-5 w-5" />
               </button>
             </SheetTrigger>
             <SheetContent side="left" className="px-0">
-              <MobileNav />
+              <MobileNav categories={categories} concerns={concerns} />
             </SheetContent>
           </Sheet>
 
@@ -64,7 +66,7 @@ export function Header() {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/logo/pwlogo.png"
+              src={assetUrl("logo/pwlogo.png")}
               alt="Prettywell"
               className="h-8 md:h-10 w-auto select-none"
               draggable={false}
@@ -87,11 +89,12 @@ export function Header() {
 
               <DesktopMenuItem label={t.nav.concerns} href="/products">
                 <DropPanel
-                  eyebrow={locale === "id" ? "Belanja per concern" : "Shop by concern"}
+                  eyebrow={locale === "id" ? "Kulit kamu lagi kenapa?" : "What is your skin doing?"}
                   items={concerns.map((c) => ({
                     label: c.name[locale],
                     href: `/products?concern=${c.slug}`,
                     desc: c.short[locale],
+                    icon: concernIcon(c.icon),
                   }))}
                 />
               </DesktopMenuItem>
@@ -107,10 +110,10 @@ export function Header() {
                 />
               </DesktopMenuItem>
 
-              <Link href="/stores" className="link-underline text-ink hover:text-brand transition-colors">
+              <Link href="/stores" className="link-underline text-ink hover:text-brand transition-colors py-3">
                 {t.nav.stores}
               </Link>
-              <Link href="/membership" className="link-underline text-ink hover:text-brand transition-colors">
+              <Link href="/membership" className="link-underline text-ink hover:text-brand transition-colors py-3">
                 {t.nav.membership}
               </Link>
             </nav>
@@ -118,20 +121,13 @@ export function Header() {
             <div className="hidden lg:block h-5 w-px bg-line" aria-hidden />
 
             <div className="flex items-center gap-1 sm:gap-2">
-              <button
-                className="hidden md:inline-flex items-center justify-center h-10 w-10 text-ink hover:text-brand transition-colors"
-                aria-label="Search"
-              >
-                <Search className="h-4 w-4" />
-              </button>
-
               <div className="hidden md:block">
                 <LocaleSwitcher subtle />
               </div>
 
               <Link
                 href="/account/login"
-                className="inline-flex items-center justify-center h-10 w-10 text-ink hover:text-brand transition-colors"
+                className="inline-flex items-center justify-center h-11 w-11 text-ink hover:text-brand transition-colors"
                 aria-label={t.nav.login}
               >
                 <User className="h-4 w-4" />
@@ -139,12 +135,12 @@ export function Header() {
 
               <button
                 onClick={() => setOpen(true)}
-                className="relative inline-flex items-center justify-center h-10 w-10 text-ink hover:text-brand transition-colors"
-                aria-label={t.nav.cart}
+                className="relative -mr-3 inline-flex items-center justify-center h-11 w-11 text-ink hover:text-brand transition-colors"
+                aria-label={hydrated && count > 0 ? `${t.nav.cart} (${count})` : t.nav.cart}
               >
                 <ShoppingBag className="h-4 w-4" />
                 {hydrated && count > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-paper text-[10px] font-semibold tabular-nums">
+                  <span aria-hidden className="absolute top-0.5 right-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-paper text-[10px] font-semibold tabular-nums">
                     {count}
                   </span>
                 )}
@@ -172,12 +168,20 @@ function DesktopMenuItem({
     <div className="group relative">
       <Link
         href={href}
-        className="link-underline text-ink hover:text-brand transition-colors py-2"
+        aria-haspopup={children ? "true" : undefined}
+        className="inline-flex items-center gap-1 text-ink hover:text-brand group-focus-within:text-brand transition-colors py-3"
       >
         {label}
+        {children && (
+          <ChevronDown
+            aria-hidden
+            className="h-3.5 w-3.5 opacity-60 transition-transform duration-300 ease-out-quart group-hover:rotate-180 group-focus-within:rotate-180"
+          />
+        )}
       </Link>
       {children && (
-        <div className="invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 absolute top-full left-1/2 -translate-x-1/2 mt-2 transition-all duration-300 ease-out-quart">
+        // pt-2 bridges the gap so the panel doesn't close on the way down.
+        <div className="invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 absolute top-full left-1/2 -translate-x-1/2 pt-2 transition-[opacity,transform,visibility] duration-300 ease-out-quart">
           {children}
         </div>
       )}
@@ -190,27 +194,33 @@ function DropPanel({
   items,
 }: {
   eyebrow: string;
-  items: { label: string; href: string; desc?: string }[];
+  items: { label: string; href: string; desc?: string; icon?: LucideIcon }[];
 }) {
   return (
-    <div className="bg-paper border border-line shadow-soft min-w-[420px] p-2">
-      <div className="px-4 pt-3 pb-2 eyebrow">{eyebrow}</div>
+    <div className="bg-paper border border-line shadow-soft min-w-[440px] p-2">
+      <div className="px-4 pt-3 pb-2 eyebrow text-ink-soft">{eyebrow}</div>
       <ul className="grid grid-cols-2 gap-x-2">
-        {items.map((it) => (
-          <li key={it.href}>
-            <Link
-              href={it.href}
-              className="block px-4 py-3 hover:bg-bone transition-colors group/item"
-            >
-              <div className="text-sm text-ink group-hover/item:text-brand transition-colors">
-                {it.label}
-              </div>
-              {it.desc && (
-                <div className="text-xs text-ink-soft mt-0.5 line-clamp-1">{it.desc}</div>
-              )}
-            </Link>
-          </li>
-        ))}
+        {items.map((it) => {
+          const Icon = it.icon;
+          return (
+            <li key={it.href}>
+              <Link
+                href={it.href}
+                className="flex gap-3 px-4 py-3 hover:bg-bone focus-visible:bg-bone transition-colors group/item"
+              >
+                {Icon && <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-brand" />}
+                <span className="min-w-0">
+                  <span className="block text-sm text-ink group-hover/item:text-brand transition-colors">
+                    {it.label}
+                  </span>
+                  {it.desc && (
+                    <span className="block text-xs text-ink-soft mt-0.5 line-clamp-1">{it.desc}</span>
+                  )}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

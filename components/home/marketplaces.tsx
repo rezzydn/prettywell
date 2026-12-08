@@ -1,44 +1,44 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
-import { marketplaces } from "@/lib/data";
-import { useLocale } from "@/lib/locale-provider";
-import { Reveal, RevealStagger } from "@/components/common/scroll-reveal";
+import { useHomeContent } from "@/components/home/home-content-provider";
+import { Reveal } from "@/components/common/scroll-reveal";
 
 export function Marketplaces() {
-  const { t } = useLocale();
+  const { content, l } = useHomeContent();
+  const live = content.marketplaces.links;
+  if (live.length === 0) return null;
+
   return (
-    <section className="bg-paper">
-      <div className="container-bleed py-14 lg:py-20">
-        <Reveal className="flex items-end justify-between gap-6 mb-8">
+    <section className="bg-paper border-b border-line">
+      <div className="container-bleed py-10 lg:py-12">
+        <Reveal className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="eyebrow text-brand">{t.home.marketplaces.eyebrow}</div>
-            <h2 className="mt-3 font-display text-2xl md:text-4xl tracking-tight">
-              {t.home.marketplaces.title}
+            <div className="eyebrow text-ink-soft">{l(content.marketplaces.eyebrow)}</div>
+            <h2 className="mt-2 font-display text-2xl md:text-3xl tracking-tight">
+              {l(content.marketplaces.title)}
             </h2>
           </div>
+          <ul className="flex flex-wrap gap-2.5">
+            {live.map((m) => (
+              <li key={m.name}>
+                <a
+                  href={m.href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="group inline-flex h-11 items-center gap-1.5 rounded-full border border-line px-5 text-sm text-ink transition-colors duration-300 ease-out-quart hover:border-brand hover:bg-brand hover:text-paper"
+                >
+                  {m.name}
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 text-ink-soft transition-colors group-hover:text-paper"
+                    aria-hidden
+                  />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </Reveal>
-
-        <RevealStagger
-          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 border-t border-l border-line"
-          stagger={0.05}
-          distance={18}
-        >
-          {marketplaces.map((m) => (
-            <a
-              key={m.name}
-              href={m.href}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="group border-b border-r border-line aspect-[3/2] flex items-center justify-center px-4 hover:bg-brand-tint/40 transition-colors"
-            >
-              <span className="font-display text-xl md:text-2xl tracking-tight text-ink group-hover:text-brand transition-colors flex items-center gap-1.5">
-                {m.name}
-                <ArrowUpRight className="h-4 w-4 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500 ease-out-quart" />
-              </span>
-            </a>
-          ))}
-        </RevealStagger>
       </div>
     </section>
   );

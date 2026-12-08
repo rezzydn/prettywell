@@ -48,14 +48,14 @@ export function ProductCard({ product, variant = "default", priority }: { produc
       <div
         className={cn(
           "relative overflow-hidden bg-bone",
-          variant === "minimal" ? "aspect-[4/5]" : variant === "wide" ? "aspect-[5/4]" : "aspect-[4/5]",
+          variant === "wide" ? "aspect-[5/4]" : "aspect-square",
         )}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={img}
           alt={product.name}
-          className="h-full w-full object-cover transition-all duration-700 ease-out-quart group-hover:scale-[1.03]"
+          className="h-full w-full object-contain transition-all duration-700 ease-out-quart group-hover:scale-[1.03]"
           loading={priority ? "eager" : "lazy"}
         />
 
@@ -72,30 +72,33 @@ export function ProductCard({ product, variant = "default", priority }: { produc
           </div>
         )}
 
-        <button
-          onClick={onAdd}
-          className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 bg-paper/95 hover:bg-ink hover:text-paper text-ink px-3.5 h-9 text-xs font-medium md:opacity-0 md:translate-y-2 md:group-hover:opacity-100 md:group-hover:translate-y-0 transition-all duration-500 ease-out-quart"
-          aria-label={t.product.addToCart}
-        >
-          <ShoppingBag className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">{t.product.addToCart}</span>
-        </button>
+        {product.stock === 0 ? (
+          <span className="absolute bottom-3 right-3 inline-flex items-center bg-ink text-paper px-3.5 h-9 text-xs font-medium">
+            {locale === "id" ? "Stok habis" : "Sold out"}
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={onAdd}
+            className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 bg-paper/95 hover:bg-ink hover:text-paper text-ink px-3.5 h-9 text-xs font-medium [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:translate-y-2 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:focus-visible:opacity-100 [@media(hover:hover)]:focus-visible:translate-y-0 transition-all duration-500 ease-out-quart"
+            aria-label={`${t.product.addToCart}: ${product.name}`}
+          >
+            <ShoppingBag className="h-3.5 w-3.5" aria-hidden />
+            <span className="hidden sm:inline">{t.product.addToCart}</span>
+          </button>
+        )}
       </div>
 
-      <div className="mt-4 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="text-eyebrow text-ink-soft truncate">{product.size}</div>
-          <h3 className="mt-1 font-display text-lg leading-snug text-ink group-hover:text-brand transition-colors balance">
-            {product.name}
-          </h3>
-        </div>
-        <div className="text-right shrink-0">
+      <div className="mt-3 sm:mt-4 min-w-0">
+        <div className="text-eyebrow text-ink-soft truncate">{product.size}</div>
+        <h3 className="mt-1 font-display text-base sm:text-lg leading-snug text-ink group-hover:text-brand transition-colors balance">
+          {product.name}
+        </h3>
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 tabular-nums">
+          <span className="text-sm font-medium">{formatIDR(product.price)}</span>
           {product.comparePrice && (
-            <div className="text-xs line-through text-ink-soft tabular-nums">
-              {formatIDR(product.comparePrice)}
-            </div>
+            <s className="text-xs text-ink-soft">{formatIDR(product.comparePrice)}</s>
           )}
-          <div className="text-sm font-medium tabular-nums">{formatIDR(product.price)}</div>
         </div>
       </div>
     </Link>

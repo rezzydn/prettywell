@@ -6,13 +6,14 @@ import { useLocale } from "@/lib/locale-provider";
 import { PageHeader } from "@/components/products/page-header";
 import { Reveal } from "@/components/common/scroll-reveal";
 import { ParallaxImage } from "@/components/common/parallax";
+import { assetUrl } from "@/lib/assets";
 
 const content = {
   id: {
     eyebrow: "Visi & Misi",
     title: ["Mimpi yang", "lebih besar", "dari rak."],
     subtitle:
-      "Empat janji untuk pelajar Indonesia, dan satu kalimat misi yang kami baca tiap kali memulai formulasi baru.",
+      "Empat janji untuk anak muda Indonesia, dan satu kalimat misi yang kami baca tiap kali memulai formulasi baru.",
     visionEyebrow: "Visi Prettywell",
     visionLead:
       "Visi kami patah jadi empat janji konkret. Setiap kali memutuskan formulasi atau harga, kami menimbang keempatnya, bukan hanya yang paling menguntungkan.",
@@ -20,46 +21,46 @@ const content = {
       {
         n: "01",
         kicker: "Sensibly priced",
-        title: "Harga yang masuk akal untuk pelajar.",
-        body: "Sekitar Rp 30.000 sampai Rp 150.000 per produk, sekitar dua sampai sepuluh dolar. #skincarekantongpelajar",
-        image: "/images/vision/siswa-sma.jpg",
+        title: "Harga yang masuk akal, untuk kantong sehari-hari.",
+        body: "Mulai Rp18.000 untuk masker, dan paket hemat paling mahal sekitar Rp115.000. Kami lahir dari #skincarekantongpelajar dan masih memegang janji itu.",
+        image: assetUrl("vision/siswa-sma.jpg"),
       },
       {
         n: "02",
         kicker: "Transparent ingredients",
         title: "Transparansi dan bahan yang lembut.",
         body: "Kami berdiri pada transparansi dan bahan yang lembut. Setiap formulasi sudah dicoba dan diuji sebelum sampai ke kulitmu.",
-        image: "/images/vision/lab-formulate.jpg",
+        image: assetUrl("vision/lab-formulate.jpg"),
       },
       {
         n: "03",
         kicker: "Skincare that works",
         title: "Skincare yang benar-benar bekerja.",
         body: "Kamu pantas mendapatkan produk yang memberi hasil nyata, bukan sekadar terasa enak di kulit. Kami merilis catatan formulasi setiap kali ada produk baru.",
-        image: "/images/vision/before-after.png",
+        image: assetUrl("vision/before-after.png"),
       },
       {
         n: "04",
         kicker: "Bebas dari rasa tidak percaya diri",
         title: "Lepas dari rasa minder.",
         body: "Kami membantu pelanggan kami mendapatkan kembali kepercayaan diri, satu rutinitas pelan-pelan, satu malam pelan-pelan.",
-        image: "/images/vision/model-campaign.jpg",
+        image: assetUrl("vision/model-campaign.jpg"),
       },
     ],
     missionEyebrow: "Misi Prettywell",
     mission:
-      "Menemani Prettywell di saku setiap pelajar, di sepanjang perjalanan mereka.",
+      "Menemani setiap anak muda Indonesia, dari bangku sekolah sampai hari pertama kerja.",
     missionAttr: "Tagline misi yang kami baca sebelum tiap rilis.",
     ctaTitle: "Mau lihat janji ini di rak?",
     ctaBody:
-      "Lima produk hero kami adalah bukti dari empat pilar di atas. Mulai dari satu, lihat sendiri.",
+      "Setiap produk di rak kami adalah bukti dari empat pilar di atas. Mulai dari satu, lihat sendiri.",
     ctaLabel: "Jelajahi produk",
   },
   en: {
     eyebrow: "Vision & Mission",
     title: ["A dream", "bigger than", "the shelf."],
     subtitle:
-      "Four promises to Indonesian students, and one sentence of mission we read before every new formulation.",
+      "Four promises to young Indonesians, and one sentence of mission we read before every new formulation.",
     visionEyebrow: "Our Vision",
     visionLead:
       "Our vision splits into four concrete promises. Every time we decide on a formula or a price, we weigh all four, not just the most profitable one.",
@@ -67,39 +68,39 @@ const content = {
       {
         n: "01",
         kicker: "Sensibly priced",
-        title: "Sensibly priced for students.",
-        body: "Around two to ten US dollars per product, roughly Rp 30.000 to Rp 150.000. #skincarekantongpelajar",
-        image: "/images/vision/siswa-sma.jpg",
+        title: "Sensibly priced, for an everyday budget.",
+        body: "From Rp18,000 for a mask, and our biggest bundle is around Rp115,000. We started as #skincarekantongpelajar and still keep that promise.",
+        image: assetUrl("vision/siswa-sma.jpg"),
       },
       {
         n: "02",
         kicker: "Transparent ingredients",
         title: "Transparency and gentle ingredients.",
         body: "We stand for transparency and gentle ingredients. Every formulation is tried and tested before it lands on your skin.",
-        image: "/images/vision/lab-formulate.jpg",
+        image: assetUrl("vision/lab-formulate.jpg"),
       },
       {
         n: "03",
         kicker: "Skincare that works",
         title: "You deserve skincare that works.",
         body: "You deserve products that deliver real results, not just a nice texture on the skin. We publish formulation notes with every new release.",
-        image: "/images/vision/before-after.png",
+        image: assetUrl("vision/before-after.png"),
       },
       {
         n: "04",
         kicker: "Free from insecurity",
         title: "Break free from insecurity.",
         body: "We help our customers gain back their self-confidence, one slow routine at a time, one slow evening at a time.",
-        image: "/images/vision/model-campaign.jpg",
+        image: assetUrl("vision/model-campaign.jpg"),
       },
     ],
     missionEyebrow: "Our Mission",
     mission:
-      "Having Prettywell in every student's pocket, along their journey.",
+      "Being there for every young Indonesian, from school days to the first day at work.",
     missionAttr: "The mission tagline we read before every release.",
     ctaTitle: "Want to see this promise on the shelf?",
     ctaBody:
-      "Our five hero products are proof of the four pillars above. Start with one, see for yourself.",
+      "Every product on our shelf is proof of the four pillars above. Start with one, see for yourself.",
     ctaLabel: "Explore products",
   },
 } as const;
@@ -176,7 +177,7 @@ export function VisionView() {
               <p className="font-display italic font-light text-3xl md:text-5xl lg:text-6xl leading-[1.1] tracking-tight balance">
                 &ldquo;{c.mission}&rdquo;
               </p>
-              <div className="mt-10 text-sm text-paper/60">{c.missionAttr}</div>
+              <div className="mt-10 text-sm text-paper/80">{c.missionAttr}</div>
             </div>
           </Reveal>
         </div>

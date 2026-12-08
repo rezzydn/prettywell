@@ -1,10 +1,27 @@
+// Public host for R2 image assets (see lib/assets.ts), allowed for next/image.
+const assetsUrl = process.env.NEXT_PUBLIC_ASSETS_URL ? new URL(process.env.NEXT_PUBLIC_ASSETS_URL) : null;
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  experimental: {
+    serverComponentsExternalPackages: ["pg", "@prisma/client", "@prisma/adapter-pg"],
+    // Admin product photos (up to 5 MB) are uploaded through a server action.
+    serverActions: { bodySizeLimit: "6mb" },
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "plus.unsplash.com" },
+      ...(assetsUrl
+        ? [
+            {
+              protocol: /** @type {"https" | "http"} */ (assetsUrl.protocol.replace(":", "")),
+              hostname: assetsUrl.hostname,
+              pathname: `${assetsUrl.pathname.replace(/\/+$/, "")}/**`,
+            },
+          ]
+        : []),
     ],
   },
 };

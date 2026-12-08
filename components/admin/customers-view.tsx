@@ -98,17 +98,17 @@ export function CustomersView() {
           </select>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-[13px]">
             <thead>
               <tr className="text-left text-[10px] uppercase tracking-[0.18em] text-ink-soft border-b border-line">
                 <th className="font-medium px-5 py-3">Pelanggan</th>
-                <th className="font-medium px-5 py-3">Kontak</th>
-                <th className="font-medium px-5 py-3">Lokasi</th>
-                <th className="font-medium px-5 py-3 text-right">Pesanan</th>
+                <th className="hidden md:table-cell font-medium px-5 py-3">Kontak</th>
+                <th className="hidden md:table-cell font-medium px-5 py-3">Lokasi</th>
+                <th className="hidden md:table-cell font-medium px-5 py-3 text-right">Pesanan</th>
                 <th className="font-medium px-5 py-3 text-right">Total belanja</th>
                 <th className="font-medium px-5 py-3">Tier</th>
-                <th className="font-medium px-5 py-3">Bergabung</th>
+                <th className="hidden md:table-cell font-medium px-5 py-3">Bergabung</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -129,7 +129,7 @@ export function CustomersView() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-5 py-3">
+                  <td className="hidden md:table-cell px-5 py-3">
                     <div className="inline-flex items-center gap-1.5 text-ink truncate max-w-[200px]">
                       <Mail className="h-3 w-3 text-ink-soft" />
                       {c.email}
@@ -139,14 +139,14 @@ export function CustomersView() {
                       {c.phone}
                     </div>
                   </td>
-                  <td className="px-5 py-3">
+                  <td className="hidden md:table-cell px-5 py-3">
                     <div className="text-ink">{c.city}</div>
                     <div className="text-[11px] text-ink-soft truncate max-w-[180px]">
                       {c.province}
                     </div>
                   </td>
-                  <td className="px-5 py-3 text-right tabular-nums">{c.lifetimeOrders}</td>
-                  <td className="px-5 py-3 text-right tabular-nums">
+                  <td className="hidden md:table-cell px-5 py-3 text-right tabular-nums">{c.lifetimeOrders}</td>
+                  <td className="px-5 py-3 text-right tabular-nums whitespace-nowrap">
                     {formatRupiah(c.lifetimeSpend)}
                   </td>
                   <td className="px-5 py-3">
@@ -156,7 +156,7 @@ export function CustomersView() {
                       {c.tier}
                     </StatusPill>
                   </td>
-                  <td className="px-5 py-3 text-ink-soft tabular-nums whitespace-nowrap">
+                  <td className="hidden md:table-cell px-5 py-3 text-ink-soft tabular-nums whitespace-nowrap">
                     {c.joinedAt}
                   </td>
                 </tr>
@@ -182,11 +182,11 @@ export function CustomersView() {
             <span className="tabular-nums">{customers.length}</span> pelanggan
           </span>
           <div className="inline-flex items-center gap-1">
-            <button className="h-7 px-2.5 border border-line hover:bg-bone transition-colors">
+            <button className="h-9 min-w-9 px-2.5 border border-line hover:bg-bone transition-colors">
               ←
             </button>
             <span className="px-2 tabular-nums">1 / 1</span>
-            <button className="h-7 px-2.5 border border-line hover:bg-bone transition-colors">
+            <button className="h-9 min-w-9 px-2.5 border border-line hover:bg-bone transition-colors">
               →
             </button>
           </div>
