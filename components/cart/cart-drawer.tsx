@@ -60,7 +60,7 @@ export function CartDrawer() {
                         >
                           {l.name}
                         </Link>
-                        {l.size && <div className="text-xs text-ink-soft mt-0.5">{l.size}</div>}
+                        {(l.variantName || l.size) && <div className="text-xs text-ink-soft mt-0.5">{[l.variantName, l.size].filter(Boolean).join(" · ")}</div>}
                       </div>
                       <button
                         onClick={() => remove(l.id)}

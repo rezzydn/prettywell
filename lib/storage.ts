@@ -1,4 +1,5 @@
 import {
+  DeleteObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
   PutObjectCommand,
@@ -61,4 +62,26 @@ export async function putAsset(key: string, body: Uint8Array, contentType: strin
       CacheControl: "public, max-age=31536000, immutable",
     }),
   );
+}
+
+/** Private file (e.g. an applicant's CV) in the `uploads` bucket. Only served through admin routes. */
+export async function putPrivateFile(key: string, body: Uint8Array, contentType: string) {
+  await s3.send(
+    new PutObjectCommand({ Bucket: UPLOADS_BUCKET, Key: key, Body: body, ContentType: contentType, CacheControl: "private, no-store" }),
+  );
+}
+
+/** Streams a private file; null when it doesn't exist. */
+export async function getPrivateFile(key: string) {
+  try {
+    const res = await s3.send(new GetObjectCommand({ Bucket: UPLOADS_BUCKET, Key: key }));
+    if (!res.Body) return null;
+    return { body: res.Body.transformToWebStream(), contentType: res.ContentType, length: res.ContentLength };
+  } catch {
+    return null;
+  }
+}
+
+export async function deletePrivateFile(key: string) {
+  await s3.send(new DeleteObjectCommand({ Bucket: UPLOADS_BUCKET, Key: key })).catch(() => null);
 }

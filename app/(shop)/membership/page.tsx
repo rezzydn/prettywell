@@ -1,7 +1,11 @@
 import { MembershipView } from "@/components/account/membership-view";
+import { getPageContent } from "@/lib/site-content";
+import { getCurrentCustomer } from "@/lib/customer-auth";
 
 export const metadata = { title: "Membership" };
+export const dynamic = "force-dynamic";
 
-export default function MembershipPage() {
-  return <MembershipView />;
+export default async function MembershipPage() {
+  const [content, me] = await Promise.all([getPageContent("membership"), getCurrentCustomer()]);
+  return <MembershipView content={content} member={!!me} />;
 }

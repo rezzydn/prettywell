@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChevronDown, Menu, ShoppingBag, User, type LucideIcon } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, ShoppingBag, User, type LucideIcon } from "lucide-react";
 import { useLocale } from "@/lib/locale-provider";
 import { useCart } from "@/lib/cart";
 import { LocaleSwitcher } from "@/components/common/locale-switcher";
@@ -14,7 +14,8 @@ import { cn } from "@/lib/utils";
 import { assetUrl } from "@/lib/assets";
 import { concernIcon } from "@/lib/concern-icons";
 
-export function Header({ categories, concerns }: { categories: Category[]; concerns: Concern[] }) {
+/** `member` is the signed-in customer's first name, or null for guests. */
+export function Header({ categories, concerns, member }: { categories: Category[]; concerns: Concern[]; member: string | null }) {
   const { t, locale } = useLocale();
   const setOpen = useCart((s) => s.setOpen);
   const [count, setCount] = useState(0);
@@ -37,7 +38,7 @@ export function Header({ categories, concerns }: { categories: Category[]; conce
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 transition-colors duration-500 ease-out-quart",
+        "sticky top-0 z-40 print:hidden transition-colors duration-500 ease-out-quart",
         scrolled ? "bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/80 border-b border-line" : "bg-paper",
       )}
     >
@@ -54,7 +55,7 @@ export function Header({ categories, concerns }: { categories: Category[]; conce
               </button>
             </SheetTrigger>
             <SheetContent side="left" className="px-0">
-              <MobileNav categories={categories} concerns={concerns} />
+              <MobileNav categories={categories} concerns={concerns} member={member} />
             </SheetContent>
           </Sheet>
 
@@ -84,6 +85,10 @@ export function Header({ categories, concerns }: { categories: Category[]; conce
                     href: `/products?category=${c.slug}`,
                     desc: c.tagline[locale],
                   }))}
+                  footer={{
+                    label: locale === "id" ? "Lihat semua produk" : "View all products",
+                    href: "/products",
+                  }}
                 />
               </DesktopMenuItem>
 
@@ -105,6 +110,7 @@ export function Header({ categories, concerns }: { categories: Category[]; conce
                   items={[
                     { label: t.nav.stories, href: "/about" },
                     { label: t.nav.mission, href: "/vision" },
+                    { label: t.nav.careers, href: "/careers" },
                     { label: t.nav.contact, href: "/contact" },
                   ]}
                 />
@@ -126,11 +132,13 @@ export function Header({ categories, concerns }: { categories: Category[]; conce
               </div>
 
               <Link
-                href="/account/login"
-                className="inline-flex items-center justify-center h-11 w-11 text-ink hover:text-brand transition-colors"
-                aria-label={t.nav.login}
+                href={member ? "/account" : "/account/login"}
+                className="relative inline-flex items-center justify-center h-11 w-11 text-ink hover:text-brand transition-colors"
+                aria-label={member ? `${t.nav.account}: ${member}` : t.nav.login}
+                title={member ? `${t.nav.account}: ${member}` : t.nav.login}
               >
                 <User className="h-4 w-4" />
+                {member && <span aria-hidden className="absolute bottom-2 right-2 h-1.5 w-1.5 rounded-full bg-brand" />}
               </Link>
 
               <button
@@ -192,9 +200,11 @@ function DesktopMenuItem({
 function DropPanel({
   eyebrow,
   items,
+  footer,
 }: {
   eyebrow: string;
   items: { label: string; href: string; desc?: string; icon?: LucideIcon }[];
+  footer?: { label: string; href: string };
 }) {
   return (
     <div className="bg-paper border border-line shadow-soft min-w-[440px] p-2">
@@ -222,6 +232,18 @@ function DropPanel({
           );
         })}
       </ul>
+      {footer && (
+        <Link
+          href={footer.href}
+          className="group/all mt-2 flex items-center justify-between border-t border-line px-4 pb-2 pt-4 text-sm font-medium text-ink hover:text-brand focus-visible:text-brand transition-colors"
+        >
+          {footer.label}
+          <ArrowRight
+            aria-hidden
+            className="h-4 w-4 transition-transform duration-300 ease-out-quart group-hover/all:translate-x-1"
+          />
+        </Link>
+      )}
     </div>
   );
 }

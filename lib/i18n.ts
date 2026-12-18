@@ -71,6 +71,7 @@ export const dict: Record<Locale, DictShape> = {
       about: "Tentang",
       stories: "Cerita Kami",
       mission: "Visi & Misi",
+      careers: "Karier",
       contact: "Kontak",
       stores: "Temukan Kami",
       membership: "Membership",
@@ -211,7 +212,7 @@ export const dict: Record<Locale, DictShape> = {
       brand: "Brand",
       legal: "Legal",
       contact: "Halo, sapa kami",
-      copy: "© Prettywell, sejak 2020. Diracik dengan sayang di Kediri, Jawa Timur.",
+      copy: "© Official Prettywell. All Rights Reserved.",
     },
     common: {
       seeAll: "Lihat semua",
@@ -225,11 +226,12 @@ export const dict: Record<Locale, DictShape> = {
   en: {
     nav: {
       home: "Home",
-      products: "Shop",
+      products: "Products",
       concerns: "By Concern",
       about: "About",
       stories: "Our Story",
       mission: "Vision & Mission",
+      careers: "Careers",
       contact: "Contact",
       stores: "Find Us",
       membership: "Membership",
@@ -370,7 +372,7 @@ export const dict: Record<Locale, DictShape> = {
       brand: "Brand",
       legal: "Legal",
       contact: "Say hello",
-      copy: "© Prettywell, since 2020. Crafted with care in Kediri, East Java.",
+      copy: "© Official Prettywell. All Rights Reserved.",
     },
     common: {
       seeAll: "See all",

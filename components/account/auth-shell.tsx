@@ -64,8 +64,8 @@ export function AuthShell({
             <div className="eyebrow text-brand">{t.account.welcome}</div>
             <p className="mt-3 font-display text-2xl xl:text-3xl leading-tight balance text-ink">
               {locale === "id"
-                ? "Ritualmu, alamat tersimpan, dan poin di setiap pembelian. Semua di satu tempat."
-                : "Your ritual, saved addresses, and points on every purchase. All in one place."}
+                ? "Pesananmu, tingkat member, dan benefit yang sedang aktif. Semua di satu tempat."
+                : "Your orders, member tier, and the benefits you have now. All in one place."}
             </p>
           </div>
         </div>

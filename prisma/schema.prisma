@@ -76,6 +76,10 @@ model Product {
   /// Units on hand. null = not tracked (always sellable). Reserved when an order is
   /// created, returned if it expires or is cancelled.
   stock         Int?
+  /// Label for the variant picker, e.g. "Warna" / "Shade". Only shown when the product has variants.
+  optionNameId  String           @default("Varian") @map("option_name_id")
+  optionNameEn  String           @default("Variant") @map("option_name_en")
+  variants      ProductVariant[]
   orderItems    OrderItem[]
   isPublished   Boolean          @default(true) @map("is_published")
   sortOrder     Int              @default(0) @map("sort_order")
@@ -96,6 +100,30 @@ model ProductConcern {
   @@id([productId, concernSlug])
   @@index([concernSlug])
   @@map("product_concerns")
+}
+
+/// A shade / type of a product (e.g. "01 Science"). When a product has active variants the
+/// shopper must pick one; price falls back to the product's, and stock is counted per variant.
+model ProductVariant {
+  id           String      @id
+  productId    String      @map("product_id")
+  product      Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name         String
+  /// Asset key of the swatch / photo shown when this variant is picked.
+  image        String?
+  /// null = use the product's price / compare price.
+  price        Int?
+  comparePrice Int?        @map("compare_price")
+  /// null = not tracked (always sellable).
+  stock        Int?
+  isActive     Boolean     @default(true) @map("is_active")
+  sortOrder    Int         @default(0) @map("sort_order")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+  orderItems   OrderItem[]
+
+  @@index([productId, sortOrder])
+  @@map("product_variants")
 }
 
 model Banner {
@@ -160,6 +188,14 @@ enum PaymentMethod {
   COD
 }
 
+/// Packing and delivery, separate from payment. Only moves for paid orders and COD orders.
+enum Fulfillment {
+  UNFULFILLED
+  PACKED
+  SHIPPED
+  DELIVERED
+}
+
 model Order {
   id               String        @id @default(cuid())
   number           String        @unique
@@ -187,28 +223,46 @@ model Order {
   paidMethod       String?       @map("paid_method")
   paidChannel      String?       @map("paid_channel")
   paidAt           DateTime?     @map("paid_at")
+  fulfillment      Fulfillment   @default(UNFULFILLED)
+  /// Courier key from lib/couriers.ts, e.g. "jne", "jnt", or "other".
+  courier          String?
+  trackingNumber   String?       @map("tracking_number")
+  packedAt         DateTime?     @map("packed_at")
+  shippedAt        DateTime?     @map("shipped_at")
+  deliveredAt      DateTime?     @map("delivered_at")
+  /// Set when a logged-in member placed the order.
+  customerId       String?       @map("customer_id")
+  customer         Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  /// Tier whose benefit was applied (discount and/or free shipping); null when none was.
+  memberTier       MemberTier?   @map("member_tier")
   items            OrderItem[]
   createdAt        DateTime      @default(now()) @map("created_at")
   updatedAt        DateTime      @updatedAt @map("updated_at")
 
   @@index([status, createdAt])
+  @@index([fulfillment, createdAt])
   @@index([email])
+  @@index([customerId])
   @@map("orders")
 }
 
 /// Snapshot of a cart line at order time; the product link survives product deletion as null.
 model OrderItem {
-  id        String   @id @default(cuid())
-  orderId   String   @map("order_id")
-  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  productId String?  @map("product_id")
-  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
-  slug      String
-  name      String
-  size      String
-  image     String
-  price     Int
-  qty       Int
+  id          String          @id @default(cuid())
+  orderId     String          @map("order_id")
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String?         @map("product_id")
+  product     Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variantId   String?         @map("variant_id")
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  /// Snapshot of the variant name at purchase time (kept if the variant is later deleted).
+  variantName String?         @map("variant_name")
+  slug        String
+  name        String
+  size        String
+  image       String
+  price       Int
+  qty         Int
 
   @@index([orderId])
   @@map("order_items")
@@ -252,4 +306,182 @@ model SiteContent {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("site_content")
+}
+
+// ----- Mitra seller applications (form on /distributor, managed in /admin/sellers) --------
+
+enum ApplicationStatus {
+  NEW // just arrived, nobody has replied yet
+  CONTACTED
+  APPROVED
+  REJECTED
+}
+
+model SellerApplication {
+  id        String            @id @default(cuid())
+  name      String
+  city      String
+  /// Normalised to 62… digits so it opens straight in wa.me.
+  phone     String
+  /// Handle without the @, "" when not given.
+  instagram String            @default("")
+  message   String
+  /// Site language the applicant used ("id" / "en").
+  locale    String            @default("id")
+  status    ApplicationStatus @default(NEW)
+  /// Internal note for the team; never shown to the applicant.
+  note      String            @default("")
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([phone, createdAt])
+  @@map("seller_applications")
+}
+
+// ----- Careers (public /careers, managed in /admin/careers) -----------------------------
+
+enum JobType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  FREELANCE
+}
+
+model Job {
+  id            String           @id @default(cuid())
+  slug          String           @unique
+  titleId       String           @map("title_id")
+  titleEn       String           @map("title_en")
+  /// e.g. "Marketing", "Gudang & pengiriman".
+  department    String
+  /// e.g. "Kediri", "Remote".
+  location      String
+  type          JobType
+  summaryId     String           @map("summary_id")
+  summaryEn     String           @map("summary_en")
+  /// Plain text: blank lines split paragraphs, lines starting with "- " become bullets.
+  descriptionId String           @map("description_id")
+  descriptionEn String           @map("description_en")
+  /// Open = listed and accepting applications. Closed jobs keep their applications.
+  isOpen        Boolean          @default(true) @map("is_open")
+  sortOrder     Int              @default(0) @map("sort_order")
+  applications  JobApplication[]
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+
+  @@index([isOpen, sortOrder])
+  @@map("jobs")
+}
+
+model JobApplication {
+  id        String            @id @default(cuid())
+  /// null = open application, or the job was deleted (jobTitle keeps the name).
+  jobId     String?           @map("job_id")
+  job       Job?              @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  jobTitle  String            @map("job_title")
+  name      String
+  email     String
+  /// Normalised to 62… digits.
+  phone     String
+  city      String
+  /// Link to the CV (Google Drive, Dropbox, LinkedIn…), "" when a PDF was uploaded instead.
+  cvUrl     String            @default("") @map("cv_url")
+  /// Key of the uploaded PDF in the private `uploads` bucket (served only through admin).
+  cvKey     String?           @map("cv_key")
+  portfolio String            @default("")
+  message   String
+  locale    String            @default("id")
+  status    ApplicationStatus @default(NEW)
+  note      String            @default("")
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([jobId, createdAt])
+  @@index([email, createdAt])
+  @@map("job_applications")
+}
+
+// ----- Customer accounts & membership ------------------------------------------------------
+
+enum MemberTier {
+  TEMAN
+  LOYAL
+  INNER_CIRCLE
+}
+
+/// A shopper's account. Tier is derived from purchases, except Inner Circle, which admin grants.
+model Customer {
+  id              String          @id @default(cuid())
+  /// Stored lower-case.
+  email           String          @unique
+  name            String
+  /// 62… digits.
+  phone           String          @default("")
+  /// scrypt: "scrypt$<salt b64>$<hash b64>".
+  passwordHash    String          @map("password_hash")
+  /// Bumped on password change or reset, so older sessions stop working.
+  sessionVersion  Int             @default(0) @map("session_version")
+  /// Guest orders with the same email count only after the email is confirmed.
+  emailVerifiedAt DateTime?       @map("email_verified_at")
+  innerCircle     Boolean         @default(false) @map("inner_circle")
+  failedLogins    Int             @default(0) @map("failed_logins")
+  lockedUntil     DateTime?       @map("locked_until")
+  lastLoginAt     DateTime?       @map("last_login_at")
+  orders          Order[]
+  tokens          CustomerToken[]
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  @@map("customers")
+}
+
+enum CustomerTokenKind {
+  RESET_PASSWORD
+  VERIFY_EMAIL
+}
+
+/// One-time links (password reset, email confirmation). Only the SHA-256 of the token is stored.
+model CustomerToken {
+  id         String            @id @default(cuid())
+  customerId String            @map("customer_id")
+  customer   Customer          @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  kind       CustomerTokenKind
+  tokenHash  String            @unique @map("token_hash")
+  expiresAt  DateTime          @map("expires_at")
+  usedAt     DateTime?         @map("used_at")
+  createdAt  DateTime          @default(now()) @map("created_at")
+
+  @@index([customerId, kind])
+  @@map("customer_tokens")
+}
+
+// ── Newsletter ───────────────────────────────────────────────
+
+enum NewsletterStatus {
+  SUBSCRIBED
+  UNSUBSCRIBED
+}
+
+/// Email signups from the newsletter form. One row per email; unsubscribing keeps the row.
+model NewsletterSubscriber {
+  id             String           @id @default(cuid())
+  /// Stored lower-case.
+  email          String           @unique
+  /// Site language at signup: "id" or "en".
+  locale         String           @default("id")
+  /// Where the form was: "home", "footer", …
+  source         String           @default("home")
+  status         NewsletterStatus @default(SUBSCRIBED)
+  /// Random, for one-click unsubscribe links in emails.
+  token          String           @unique
+  subscribedAt   DateTime         @default(now()) @map("subscribed_at")
+  unsubscribedAt DateTime?        @map("unsubscribed_at")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  @@index([status, subscribedAt])
+  @@map("newsletter_subscribers")
 }

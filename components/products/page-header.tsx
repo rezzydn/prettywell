@@ -96,11 +96,11 @@ export function PageHeader({
           );
         }
 
-        // Subtle scroll-driven fade-out as user scrolls past the header.
+        // Subtle scroll-driven drift on the title lines only. The eyebrow and subtitle fade in
+        // via the entrance timeline; a scrubbed tween on them would capture opacity 0 as its
+        // start value and keep them invisible until the user scrolls.
         gsap.to(
-          [eyebrowRef.current, ...linesRef.current, subtitleRef.current].filter(
-            Boolean,
-          ),
+          linesRef.current.filter(Boolean),
           {
             yPercent: -12,
             opacity: 0.35,

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, ImagePlus, Loader2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ImagePlus, Loader2, Plus, X } from "lucide-react";
 import {
   saveProduct,
   uploadProductImage,
@@ -35,7 +35,23 @@ export type ProductDraft = {
   stock: number | null;
   isPublished: boolean;
   sortOrder: number;
+  optionNameId: string;
+  optionNameEn: string;
+  variants: VariantDraft[];
 };
+
+export type VariantDraft = {
+  id: string; // "" until saved
+  name: string;
+  image: { key: string; url: string } | null;
+  price: number | null;
+  comparePrice: number | null;
+  stock: number | null;
+  isActive: boolean;
+};
+
+/** Editor row: a variant plus a stable React key for unsaved rows. */
+type VariantRow = VariantDraft & { uid: string };
 
 type Option = { slug: string; name: string };
 
@@ -68,6 +84,9 @@ export function ProductEditor({
   const [uploading, setUploading] = useState(0);
   const [uploadError, setUploadError] = useState("");
   const [tracked, setTracked] = useState(initial.stock !== null);
+  const [variants, setVariants] = useState<VariantRow[]>(() =>
+    initial.variants.map((v, i) => ({ ...v, uid: v.id || `new-${i}` })),
+  );
   const fileRef = useRef<HTMLInputElement>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
 
@@ -117,6 +136,21 @@ export function ProductEditor({
     <form action={action} className="space-y-8">
       <input type="hidden" name="originalId" value={initial.id} />
       <input type="hidden" name="images" value={JSON.stringify(images.map((i) => i.key))} />
+      <input
+        type="hidden"
+        name="variants"
+        value={JSON.stringify(
+          variants.map(({ id, name, image, price, comparePrice, stock, isActive }) => ({
+            id,
+            name,
+            image: image?.key ?? null,
+            price,
+            comparePrice,
+            stock,
+            isActive,
+          })),
+        )}
+      />
 
       {state && !state.ok && (
         <p
@@ -192,7 +226,16 @@ export function ProductEditor({
               className={inputCls + " tabular-nums"}
             />
           </Field>
-          <Field label="Stok" hint={tracked ? "Berkurang otomatis saat pesanan dibuat" : "Tidak dilacak, selalu bisa dibeli"}>
+          <Field
+            label="Stok"
+            hint={
+              variants.length > 0
+                ? "Produk ini punya varian: stok diatur per varian di bawah."
+                : tracked
+                  ? "Berkurang otomatis saat pesanan dibuat"
+                  : "Tidak dilacak, selalu bisa dibeli"
+            }
+          >
             <div className="flex gap-2">
               <input
                 name="stock"
@@ -290,6 +333,20 @@ export function ProductEditor({
             {uploadError}
           </p>
         )}
+      </Section>
+
+      <Section
+        title="Varian"
+        description="Mis. warna atau tipe. Jika ada varian, pembeli wajib memilih salah satu. Harga dan foto kosong mengikuti produk; stok kosong berarti tidak dilacak."
+      >
+        <VariantFields
+          rows={variants}
+          setRows={setVariants}
+          optionNameId={initial.optionNameId}
+          optionNameEn={initial.optionNameEn}
+          error={err("variants")}
+          onUploading={(d) => setUploading((n) => n + d)}
+        />
       </Section>
 
       <Section title="Masalah kulit" description="Dipakai untuk filter katalog dan rekomendasi di beranda.">
@@ -468,5 +525,233 @@ function SubmitButton({ disabled, isNew }: { disabled: boolean; isNew: boolean }
     <Button type="submit" size="md" variant="primary" disabled={pending || disabled}>
       {pending ? "Menyimpan…" : isNew ? "Buat produk" : "Simpan perubahan"}
     </Button>
+  );
+}
+
+const digits = (v: string) => {
+  const d = v.replace(/[^\d]/g, "");
+  return d ? Number(d) : null;
+};
+
+function VariantFields({
+  rows,
+  setRows,
+  optionNameId,
+  optionNameEn,
+  error,
+  onUploading,
+}: {
+  rows: VariantRow[];
+  setRows: React.Dispatch<React.SetStateAction<VariantRow[]>>;
+  optionNameId: string;
+  optionNameEn: string;
+  error?: string;
+  onUploading: (delta: number) => void;
+}) {
+  const [uploadingUid, setUploadingUid] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState("");
+  const nextUid = useRef(0);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  const patch = (uid: string, p: Partial<VariantRow>) =>
+    setRows((prev) => prev.map((r) => (r.uid === uid ? { ...r, ...p } : r)));
+  const move = (i: number, dir: -1 | 1) =>
+    setRows((prev) => {
+      const j = i + dir;
+      if (j < 0 || j >= prev.length) return prev;
+      const next = [...prev];
+      [next[i], next[j]] = [next[j], next[i]];
+      return next;
+    });
+  const addRow = () => {
+    setRows((prev) => [
+      ...prev,
+      {
+        uid: `add-${nextUid.current++}`,
+        id: "",
+        name: "",
+        image: null,
+        price: null,
+        comparePrice: null,
+        stock: null,
+        isActive: true,
+      },
+    ]);
+    // Focus the new row's name field once it renders.
+    requestAnimationFrame(() =>
+      listRef.current?.querySelector<HTMLInputElement>("li:last-child input[data-name]")?.focus(),
+    );
+  };
+
+  async function uploadFor(uid: string, file: File | undefined) {
+    if (!file) return;
+    setUploadError("");
+    setUploadingUid(uid);
+    onUploading(1);
+    const fd = new FormData();
+    fd.append("file", file);
+    try {
+      const res = await uploadProductImage(fd);
+      if (res.ok) patch(uid, { image: { key: res.key, url: res.url } });
+      else setUploadError(`${file.name}: ${res.message}`);
+    } catch {
+      setUploadError(`${file.name}: upload gagal (maks. 5 MB).`);
+    } finally {
+      setUploadingUid(null);
+      onUploading(-1);
+    }
+  }
+
+  return (
+    <div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+        <Field label="Nama pilihan (ID)" hint="Mis. Warna, Tipe, Ukuran">
+          <input name="optionNameId" defaultValue={optionNameId} maxLength={30} className={inputCls} />
+        </Field>
+        <Field label="Option name (EN)" hint="E.g. Shade, Type, Size">
+          <input name="optionNameEn" defaultValue={optionNameEn} maxLength={30} className={inputCls} />
+        </Field>
+      </div>
+
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-brand">
+          {error}
+        </p>
+      )}
+
+      {rows.length > 0 && (
+        <ul ref={listRef} className="mt-6 divide-y divide-line border-y border-line">
+          {rows.map((r, i) => (
+            <li
+              key={r.uid}
+              className={cn(
+                "grid grid-cols-[64px_minmax(0,1fr)] gap-x-4 gap-y-3 py-4 xl:grid-cols-[64px_minmax(0,1.4fr)_repeat(3,minmax(0,1fr))_auto] xl:items-end",
+                !r.isActive && "opacity-60",
+              )}
+            >
+              <div className="row-span-2 xl:row-span-1">
+                <label
+                  className={cn(
+                    "relative flex h-16 w-16 cursor-pointer items-center justify-center overflow-hidden border bg-bone text-ink-soft transition-colors hover:border-brand hover:text-brand focus-within:ring-2 focus-within:ring-brand",
+                    r.image ? "border-line" : "border-dashed border-ink-soft/40",
+                  )}
+                  title={r.image ? "Ganti foto" : "Tambah foto"}
+                >
+                  {uploadingUid === r.uid ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : r.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={r.image.url} alt="" className="h-full w-full object-contain" />
+                  ) : (
+                    <ImagePlus className="h-4 w-4" />
+                  )}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    className="sr-only"
+                    aria-label={`${r.image ? "Ganti" : "Tambah"} foto varian ${r.name || i + 1}`}
+                    disabled={uploadingUid !== null}
+                    onChange={(e) => {
+                      uploadFor(r.uid, e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+                {r.image && (
+                  <button
+                    type="button"
+                    onClick={() => patch(r.uid, { image: null })}
+                    className="tap mt-1 block text-[11px] text-ink-soft hover:text-brand"
+                  >
+                    Hapus foto
+                  </button>
+                )}
+              </div>
+
+              <Field label="Nama varian">
+                <input
+                  data-name
+                  value={r.name}
+                  maxLength={60}
+                  placeholder="Mis. 01 Science"
+                  onChange={(e) => patch(r.uid, { name: e.target.value })}
+                  className={inputCls}
+                />
+              </Field>
+
+              <div className="col-start-2 grid grid-cols-3 gap-3 xl:contents">
+                <Field label="Harga (Rp)">
+                  <input
+                    inputMode="numeric"
+                    value={r.price ?? ""}
+                    placeholder="Ikut produk"
+                    onChange={(e) => patch(r.uid, { price: digits(e.target.value) })}
+                    className={inputCls + " tabular-nums placeholder:text-ink-soft/70"}
+                  />
+                </Field>
+                <Field label="Harga coret">
+                  <input
+                    inputMode="numeric"
+                    value={r.comparePrice ?? ""}
+                    placeholder="—"
+                    onChange={(e) => patch(r.uid, { comparePrice: digits(e.target.value) })}
+                    className={inputCls + " tabular-nums placeholder:text-ink-soft/70"}
+                  />
+                </Field>
+                <Field label="Stok">
+                  <input
+                    inputMode="numeric"
+                    value={r.stock ?? ""}
+                    placeholder="Tak dilacak"
+                    onChange={(e) => patch(r.uid, { stock: digits(e.target.value) })}
+                    className={inputCls + " tabular-nums placeholder:text-ink-soft/70"}
+                  />
+                </Field>
+              </div>
+
+              <div className="col-start-2 flex items-center gap-1 xl:col-start-auto xl:pb-1">
+                <label className="mr-2 inline-flex h-9 cursor-pointer items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={r.isActive}
+                    onChange={(e) => patch(r.uid, { isActive: e.target.checked })}
+                    className="h-4 w-4 accent-[var(--brand)]"
+                  />
+                  Aktif
+                </label>
+                <IconBtn label="Naikkan" disabled={i === 0} onClick={() => move(i, -1)}>
+                  <ArrowUp className="h-3.5 w-3.5" />
+                </IconBtn>
+                <IconBtn label="Turunkan" disabled={i === rows.length - 1} onClick={() => move(i, 1)}>
+                  <ArrowDown className="h-3.5 w-3.5" />
+                </IconBtn>
+                <IconBtn
+                  label={`Hapus varian ${r.name || i + 1}`}
+                  className="hover:text-brand"
+                  onClick={() => setRows((prev) => prev.filter((x) => x.uid !== r.uid))}
+                >
+                  <X className="h-3.5 w-3.5" />
+                </IconBtn>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {uploadError && (
+        <p role="alert" className="mt-3 text-sm text-brand">
+          {uploadError}
+        </p>
+      )}
+
+      <button
+        type="button"
+        onClick={addRow}
+        className="mt-4 inline-flex h-11 items-center gap-2 border border-dashed border-ink-soft/40 px-4 text-sm text-ink-muted transition-colors hover:border-brand hover:text-brand"
+      >
+        <Plus className="h-4 w-4" aria-hidden />
+        Tambah varian
+      </button>
+    </div>
   );
 }

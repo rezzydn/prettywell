@@ -1,19 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Facebook, Instagram, Mail, MessageCircle, Music, Twitter } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
+import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon, XIcon, YouTubeIcon } from "@/components/common/social-icons";
+import { SOCIALS, displayWhatsApp, waLink, type SocialKey, type SocialLinks } from "@/lib/site-chrome";
 import type { Concern } from "@/lib/data";
 import { useLocale } from "@/lib/locale-provider";
+import { useSiteContact } from "@/components/common/site-contact";
 import { assetUrl } from "@/lib/assets";
 
-const WHATSAPP = "https://wa.me/62811354488";
 
-export function Footer({ concerns }: { concerns: Concern[] }) {
+const SOCIAL_ICONS: Record<SocialKey, React.ReactNode> = {
+  instagram: <InstagramIcon className="h-[18px] w-[18px]" />,
+  tiktok: <TikTokIcon className="h-[18px] w-[18px]" />,
+  facebook: <FacebookIcon className="h-[18px] w-[18px]" />,
+  x: <XIcon className="h-4 w-4" />,
+  youtube: <YouTubeIcon className="h-[18px] w-[18px]" />,
+};
+
+export function Footer({ concerns, socials }: { concerns: Concern[]; socials: SocialLinks }) {
+  const socialLinks = SOCIALS.filter((s) => socials[s.key]);
   const { t, locale } = useLocale();
+  const contact = useSiteContact();
+  const WHATSAPP = waLink(contact.whatsapp);
   const id = locale === "id";
 
   return (
-    <footer className="bg-brand text-paper mt-16">
+    <footer className="bg-brand text-paper mt-16 print:hidden">
       <div className="container-bleed pt-14 lg:pt-20 pb-8">
         <div className="grid grid-cols-12 gap-x-6 gap-y-12">
           {/* Brand block */}
@@ -46,7 +59,7 @@ export function Footer({ concerns }: { concerns: Concern[] }) {
               rel="noreferrer noopener"
               className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-paper px-6 text-sm font-medium text-brand transition-colors hover:bg-brand-tint"
             >
-              <MessageCircle className="h-4 w-4" aria-hidden />
+              <WhatsAppIcon className="h-4 w-4" />
               {id ? "Chat di WhatsApp" : "Chat on WhatsApp"}
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
             </a>
@@ -71,6 +84,7 @@ export function Footer({ concerns }: { concerns: Concern[] }) {
                 { label: id ? "Paket hemat" : "Bundles", href: "/products?category=bundling" },
                 { label: t.nav.stores, href: "/stores" },
                 { label: t.nav.membership, href: "/membership" },
+                { label: id ? "Lacak pesanan" : "Track order", href: "/track" },
               ]}
             />
             <FooterCol
@@ -78,6 +92,7 @@ export function Footer({ concerns }: { concerns: Concern[] }) {
               links={[
                 { label: t.nav.stories, href: "/about" },
                 { label: t.nav.mission, href: "/vision" },
+                { label: t.nav.careers, href: "/careers" },
                 { label: t.nav.distributor, href: "/distributor" },
                 { label: t.nav.contact, href: "/contact" },
               ]}
@@ -92,17 +107,17 @@ export function Footer({ concerns }: { concerns: Concern[] }) {
                     rel="noreferrer noopener"
                     className="inline-flex min-h-10 items-center gap-2 text-paper/90 hover:text-paper"
                   >
-                    <MessageCircle className="h-3.5 w-3.5 opacity-75" aria-hidden />
-                    <span className="tabular-nums">+62 811 354 488</span>
+                    <WhatsAppIcon className="h-3.5 w-3.5 opacity-75" />
+                    <span className="tabular-nums">{displayWhatsApp(contact.whatsapp)}</span>
                   </a>
                 </li>
                 <li>
                   <a
-                    href="mailto:halo@prettywell.co"
+                    href={`mailto:${contact.email}`}
                     className="inline-flex min-h-10 items-center gap-2 text-paper/90 hover:text-paper"
                   >
                     <Mail className="h-3.5 w-3.5 opacity-75" aria-hidden />
-                    halo@prettywell.co
+                    {contact.email}
                   </a>
                 </li>
                 <li>
@@ -118,20 +133,15 @@ export function Footer({ concerns }: { concerns: Concern[] }) {
         {/* Bottom row */}
         <div className="mt-14 pt-6 border-t border-paper/20 flex flex-col-reverse md:flex-row md:items-center md:justify-between gap-4">
           <p className="text-[13px] text-paper/75">{t.footer.copy}</p>
-          <div className="flex items-center -ml-3 md:ml-0 md:-mr-3">
-            <SocialLink href="https://instagram.com/prettywell.co" label="Instagram">
-              <Instagram className="h-[18px] w-[18px]" />
-            </SocialLink>
-            <SocialLink href="https://www.tiktok.com/@prettywell.co" label="TikTok">
-              <Music className="h-[18px] w-[18px]" />
-            </SocialLink>
-            <SocialLink href="https://m.facebook.com/profile.php?id=100084748743858" label="Facebook">
-              <Facebook className="h-[18px] w-[18px]" />
-            </SocialLink>
-            <SocialLink href="https://twitter.com/prettywell_co" label="X (Twitter)">
-              <Twitter className="h-[18px] w-[18px]" />
-            </SocialLink>
-          </div>
+          {socialLinks.length > 0 && (
+            <div className="flex items-center -ml-3 md:ml-0 md:-mr-3">
+              {socialLinks.map((s) => (
+                <SocialLink key={s.key} href={socials[s.key]} label={s.label}>
+                  {SOCIAL_ICONS[s.key]}
+                </SocialLink>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </footer>

@@ -26,7 +26,7 @@ export type SectionKey = (typeof SECTION_KEYS)[number];
 
 export const SECTION_LABELS: Record<SectionKey, { name: string; hint: string }> = {
   finder: { name: "Pencari concern", hint: "Pilih masalah kulit, lihat produk yang cocok" },
-  range: { name: "Rangkaian produk", hint: "Satu produk unggulan per kategori" },
+  range: { name: "Rangkaian produk", hint: "Kartu kategori yang menuju katalog" },
   banner: { name: "Banner fitur", hint: "Banner aktif teratas dari menu Banner" },
   bundles: { name: "Paket bundle", hint: "Produk bertanda bundle" },
   assurance: { name: "Belanja tenang", hint: "Lima poin jaminan" },
@@ -82,7 +82,7 @@ export const HOME_DEFAULTS: HomeContent = {
     primaryHref: "/products",
     secondaryLabel: both((h) => h.ctaConsult),
     secondaryHref: "/contact",
-    image: "hero/feel-alive-hero.png",
+    image: "hero/prettywell-showcase.webp",
   },
   finder: heading("finder"),
   range: heading("range"),

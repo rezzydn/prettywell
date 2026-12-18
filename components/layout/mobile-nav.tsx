@@ -9,7 +9,7 @@ import { assetUrl } from "@/lib/assets";
 import { concernIcon } from "@/lib/concern-icons";
 import type { LucideIcon } from "lucide-react";
 
-export function MobileNav({ categories, concerns }: { categories: Category[]; concerns: Concern[] }) {
+export function MobileNav({ categories, concerns, member }: { categories: Category[]; concerns: Concern[]; member: string | null }) {
   const { t, locale } = useLocale();
 
   return (
@@ -51,6 +51,7 @@ export function MobileNav({ categories, concerns }: { categories: Category[]; co
         <Section title={t.nav.about}>
           <Item href="/about" label={t.nav.stories} />
           <Item href="/vision" label={t.nav.mission} />
+          <Item href="/careers" label={t.nav.careers} />
           <Item href="/contact" label={t.nav.contact} />
           <Item href="/stores" label={t.nav.stores} />
         </Section>
@@ -58,14 +59,23 @@ export function MobileNav({ categories, concerns }: { categories: Category[]; co
         <Section title={locale === "id" ? "Lainnya" : "More"}>
           <Item href="/membership" label={t.nav.membership} />
           <Item href="/distributor" label={t.nav.distributor} />
-          <Item href="/account/login" label={t.nav.login} />
-          <Item href="/account/register" label={t.nav.register} />
+          {member ? (
+            <>
+              <Item href="/account" label={t.nav.account} />
+              <Item href="/account/orders" label={t.nav.orders} />
+            </>
+          ) : (
+            <>
+              <Item href="/account/login" label={t.nav.login} />
+              <Item href="/account/register" label={t.nav.register} />
+            </>
+          )}
         </Section>
       </nav>
 
       <div className="px-6 py-4 border-t border-line flex items-center justify-between">
         <LocaleSwitcher subtle />
-        <span className="text-eyebrow text-ink-soft">prettywell.co</span>
+        <span className="text-eyebrow text-ink-soft">prettywell.shop</span>
       </div>
     </div>
   );

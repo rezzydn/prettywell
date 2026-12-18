@@ -106,7 +106,7 @@ export function CartView({ concerns }: { concerns: Concern[] }) {
                       >
                         {l.name}
                       </Link>
-                      {l.size && <div className="text-xs text-ink-soft mt-0.5">{l.size}</div>}
+                      {(l.variantName || l.size) && <div className="text-xs text-ink-soft mt-0.5">{[l.variantName, l.size].filter(Boolean).join(" · ")}</div>}
                       <button
                         onClick={() => remove(l.id)}
                         className="md:hidden mt-2 text-xs text-ink-soft hover:text-brand inline-flex items-center gap-1"

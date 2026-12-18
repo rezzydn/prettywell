@@ -13,21 +13,9 @@ export default async function ProductsPage() {
     listConcerns(),
   ]);
 
-  // Real figures for the header: published products only, review-weighted rating.
-  const reviewCount = products.reduce((n, p) => n + p.reviewCount, 0);
-  const stats = {
-    count: products.length,
-    minPrice: Math.min(...products.map((p) => p.price)),
-    maxPrice: Math.max(...products.map((p) => p.price)),
-    reviewCount,
-    rating: reviewCount
-      ? products.reduce((n, p) => n + p.rating * p.reviewCount, 0) / reviewCount
-      : 0,
-  };
-
   return (
     <>
-      <ProductsHeader stats={stats} />
+      <ProductsHeader />
       <Suspense fallback={<div className="container-bleed py-20 text-ink-soft">Loading…</div>}>
         <Catalog products={products} categories={categories} concerns={concerns} />
       </Suspense>

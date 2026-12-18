@@ -8,20 +8,32 @@ import Link from "next/link";
 import type { NavCounts } from "@/lib/admin-counts";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { SidebarNav } from "@/components/admin/sidebar";
+import { PAGES, isPageSlug } from "@/lib/pages";
 
 const labelMap: Record<string, string> = {
   admin: "Studio",
   orders: "Pesanan",
   products: "Produk",
   customers: "Pelanggan",
+  newsletter: "Newsletter",
   discounts: "Diskon",
+  sellers: "Mitra Seller",
+  careers: "Karier",
+  applications: "Lamaran",
   homepage: "Beranda",
   banners: "Banner",
   new: "Baru",
-  stores: "Toko Offline",
+  pages: "Halaman",
   concerns: "Concerns",
   settings: "Pengaturan",
 };
+
+/** Breadcrumb label; a page slug under /admin/pages shows the page's own name. */
+function labelFor(seg: string, prev?: string) {
+  if (prev === "pages" && isPageSlug(seg)) return PAGES[seg].schema.name;
+  if (prev === "careers" && seg !== "new" && seg !== "applications") return "Edit lowongan";
+  return labelMap[seg] ?? capitalize(seg);
+}
 
 export function AdminTopbar({ counts, username }: { counts: NavCounts; username: string }) {
   const pathname = usePathname();
@@ -50,7 +62,7 @@ export function AdminTopbar({ counts, username }: { counts: NavCounts; username:
 
         {/* Breadcrumb */}
         <span className="md:hidden font-medium text-ink truncate">
-          {labelMap[segments[segments.length - 1]] ?? capitalize(segments[segments.length - 1] ?? "")}
+          {labelFor(segments[segments.length - 1] ?? "", segments[segments.length - 2])}
         </span>
         <nav aria-label="Breadcrumb" className="hidden md:flex items-center text-[13px] text-ink-soft min-w-0">
           {segments.map((seg, i) => {
@@ -61,14 +73,14 @@ export function AdminTopbar({ counts, username }: { counts: NavCounts; username:
                 {i > 0 && <span className="mx-2 text-ink-soft/50">/</span>}
                 {isLast ? (
                   <span className="text-ink font-medium truncate">
-                    {labelMap[seg] ?? capitalize(seg)}
+                    {labelFor(seg, segments[i - 1])}
                   </span>
                 ) : (
                   <Link
                     href={path}
                     className="tap hover:text-ink truncate transition-colors"
                   >
-                    {labelMap[seg] ?? capitalize(seg)}
+                    {labelFor(seg, segments[i - 1])}
                   </Link>
                 )}
               </span>

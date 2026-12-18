@@ -10,12 +10,16 @@ import { deleteProduct, setProductPublished } from "@/app/(admin)/admin/products
 import type { Category, Product } from "@/lib/data";
 import { formatRupiah } from "@/lib/admin-data";
 import { cn } from "@/lib/utils";
+import { isSoldOut, totalStock } from "@/lib/variants";
 
 type Tab = "all" | "draft" | "low" | "out";
 
 const LOW = 10;
-const isLow = (p: Product) => p.stock !== null && p.stock > 0 && p.stock <= LOW;
-const isOut = (p: Product) => p.stock === 0;
+const isLow = (p: Product) => {
+  const n = totalStock(p);
+  return n !== null && n > 0 && n <= LOW;
+};
+const isOut = isSoldOut;
 
 export function ProductsView({ products, categories }: { products: Product[]; categories: Category[] }) {
   const router = useRouter();
@@ -196,8 +200,9 @@ export function ProductsView({ products, categories }: { products: Product[]; ca
                     <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[13px] tabular-nums">
                       <span>{formatRupiah(p.price)}</span>
                       <span className="text-ink-soft">·</span>
-                      <span className={cn(isOut(p) && "text-brand font-medium", p.stock === null && "text-ink-soft")}>
-                        {p.stock === null ? "Stok tak dilacak" : `Stok ${p.stock}`}
+                      <span className={cn(isOut(p) && "text-brand font-medium", totalStock(p) === null && "text-ink-soft")}>
+                        {totalStock(p) === null ? "Stok tak dilacak" : `Stok ${totalStock(p)}`}
+                        {p.variants.length > 0 && ` · ${p.variants.length} varian`}
                       </span>
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -305,14 +310,17 @@ export function ProductsView({ products, categories }: { products: Product[]; ca
                       )}
                     </td>
                     <td className="px-5 py-3 text-right tabular-nums whitespace-nowrap">
-                      {p.stock === null ? (
+                      {totalStock(p) === null ? (
                         <span className="text-ink-soft" title="Stok tidak dilacak">
                           Tak dilacak
                         </span>
                       ) : (
                         <span className={cn(isOut(p) && "text-brand font-medium", isLow(p) && "text-ink font-medium")}>
-                          {p.stock}
+                          {totalStock(p)}
                         </span>
+                      )}
+                      {p.variants.length > 0 && (
+                        <div className="text-[11px] text-ink-soft">{p.variants.length} varian</div>
                       )}
                     </td>
                     <td className="px-5 py-3">

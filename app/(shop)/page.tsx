@@ -9,7 +9,10 @@ import { Marketplaces } from "@/components/home/marketplaces";
 import { Newsletter } from "@/components/home/newsletter";
 import type { Product } from "@/lib/data";
 import { listBanners, listCategories, listConcerns, listProducts } from "@/lib/catalog";
-import { getHomeContent } from "@/lib/site-content";
+import { cookies } from "next/headers";
+import { getHomeContent, getPromoPopup } from "@/lib/site-content";
+import { PromoPopup } from "@/components/home/promo-popup";
+import { ADMIN_COOKIE, verifySessionToken } from "@/lib/admin-auth";
 import type { SectionKey } from "@/lib/home-content";
 import { HomeContentProvider } from "@/components/home/home-content-provider";
 
@@ -22,14 +25,17 @@ function reviewStats(products: Product[]) {
   return { reviewCount, rating: reviewCount > 0 ? weighted / reviewCount : 0 };
 }
 
-export default async function HomePage() {
-  const [products, categories, concerns, banners, content] = await Promise.all([
+export default async function HomePage({ searchParams }: { searchParams: { popup?: string } }) {
+  const [products, categories, concerns, banners, content, popup] = await Promise.all([
     listProducts(),
     listCategories(),
     listConcerns(),
     listBanners(),
     getHomeContent(),
+    getPromoPopup(),
   ]);
+  // Admins can open /?popup=preview to see the pop-up even when it is switched off or already seen.
+  const preview = searchParams.popup === "preview" && (await verifySessionToken(cookies().get(ADMIN_COOKIE)?.value));
   const stats = reviewStats(products);
 
   // Order and visibility are set in admin → Beranda.
@@ -45,12 +51,18 @@ export default async function HomePage() {
 
   return (
     <HomeContentProvider value={content}>
-      <Hero rating={stats.rating} reviewCount={stats.reviewCount} />
+      <Hero
+        rating={stats.rating}
+        reviewCount={stats.reviewCount}
+        concerns={concerns}
+        finderOnPage={content.sections.some((s) => s.key === "finder" && s.visible)}
+      />
       {content.sections
         .filter((s) => s.visible)
         .map((s) => (
           <Fragment key={s.key}>{render[s.key]()}</Fragment>
         ))}
+      {(popup.enabled || preview) && <PromoPopup popup={popup} preview={preview} />}
     </HomeContentProvider>
   );
 }

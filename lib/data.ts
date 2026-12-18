@@ -18,6 +18,18 @@ export type Concern = {
   icon: string;
 };
 
+export type ProductVariant = {
+  id: string;
+  name: string;
+  /** Resolved image URL, if the shade has its own photo. */
+  image?: string;
+  /** Overrides the product price when set. */
+  price?: number;
+  comparePrice?: number;
+  /** Units on hand; null = not tracked. */
+  stock: number | null;
+};
+
 export type Product = {
   id: string;
   slug: string;
@@ -39,6 +51,10 @@ export type Product = {
   /** Units on hand; null = not tracked (always sellable). */
   stock: number | null;
   isPublished: boolean;
+  /** Label for the variant picker, e.g. "Warna" / "Shade". */
+  optionName: { id: string; en: string };
+  /** Active variants in display order; empty when the product has none. */
+  variants: ProductVariant[];
 };
 
 // ----- Banners ----------------------------------------------------------------------

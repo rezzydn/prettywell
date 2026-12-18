@@ -24,13 +24,19 @@ export const EMPTY_DRAFT: ProductDraft = {
   stock: null,
   isPublished: false,
   sortOrder: 0,
+  optionNameId: "Varian",
+  optionNameEn: "Variant",
+  variants: [],
 };
 
 /** Raw row for the editor: image keys stay keys, so saving round-trips them unchanged. */
 export async function getProductDraft(id: string): Promise<ProductDraft | null> {
   const row = await prisma.product.findUnique({
     where: { id },
-    include: { concerns: { select: { concernSlug: true } } },
+    include: {
+      concerns: { select: { concernSlug: true } },
+      variants: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
+    },
   });
   if (!row) return null;
   return {
@@ -55,6 +61,17 @@ export async function getProductDraft(id: string): Promise<ProductDraft | null> 
     stock: row.stock,
     isPublished: row.isPublished,
     sortOrder: row.sortOrder,
+    optionNameId: row.optionNameId,
+    optionNameEn: row.optionNameEn,
+    variants: row.variants.map((v) => ({
+      id: v.id,
+      name: v.name,
+      image: v.image ? { key: v.image, url: assetUrl(v.image) } : null,
+      price: v.price,
+      comparePrice: v.comparePrice,
+      stock: v.stock,
+      isActive: v.isActive,
+    })),
   };
 }
 

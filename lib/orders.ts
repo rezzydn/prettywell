@@ -75,11 +75,22 @@ export async function refreshOrder(order: Order) {
 export async function releaseOrder(orderId: string, tx: P.TransactionClient) {
   const order = await tx.order.findUniqueOrThrow({
     where: { id: orderId },
-    select: { promoCode: true, items: { select: { productId: true, qty: true } } },
+    select: {
+      promoCode: true,
+      items: { select: { productId: true, variantId: true, variantName: true, qty: true } },
+    },
   });
   for (const item of order.items) {
-    if (!item.productId) continue;
-    // Untracked products (stock null) stay untracked.
+    // Untracked rows (stock null) stay untracked.
+    if (item.variantId) {
+      await tx.productVariant.updateMany({
+        where: { id: item.variantId, stock: { not: null } },
+        data: { stock: { increment: item.qty } },
+      });
+      continue;
+    }
+    // A variant line whose variant was deleted has nothing to give back to.
+    if (!item.productId || item.variantName) continue;
     await tx.product.updateMany({
       where: { id: item.productId, stock: { not: null } },
       data: { stock: { increment: item.qty } },

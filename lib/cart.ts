@@ -3,7 +3,10 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+export { lineKey, VARIANT_SEP } from "@/lib/cart-key";
+
 export type CartLine = {
+  /** Line key (see lineKey); also what the server re-prices. */
   id: string;
   slug: string;
   name: string;
@@ -11,6 +14,8 @@ export type CartLine = {
   image: string;
   qty: number;
   size?: string;
+  /** Chosen variant, e.g. "02 Art". */
+  variantName?: string;
 };
 
 type CartState = {

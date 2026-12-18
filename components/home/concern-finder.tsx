@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import type { Concern, Product } from "@/lib/data";
 import { concernIcon } from "@/lib/concern-icons";
@@ -13,12 +13,30 @@ import { useHomeContent } from "@/components/home/home-content-provider";
 
 const MAX_MATCHES = 3;
 
+/** Anchor the hero's concern chips jump to. */
+export const FINDER_ID = "cari-sesuai-kulit";
+const PICK_EVENT = "pw:pick-concern";
+
+/** Select a concern in the finder (used by the hero chips before they scroll here). */
+export function pickConcern(slug: string) {
+  window.dispatchEvent(new CustomEvent(PICK_EVENT, { detail: slug }));
+}
+
 export function ConcernFinder({ concerns, products }: { concerns: Concern[]; products: Product[] }) {
   const { t, locale } = useLocale();
   const { content, l } = useHomeContent();
   const baseId = useId();
   const [active, setActive] = useState(concerns[0]?.slug ?? "");
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    const onPick = (e: Event) => {
+      const slug = (e as CustomEvent<string>).detail;
+      if (concerns.some((c) => c.slug === slug)) setActive(slug);
+    };
+    window.addEventListener(PICK_EVENT, onPick);
+    return () => window.removeEventListener(PICK_EVENT, onPick);
+  }, [concerns]);
 
   // Single products first (the clearest answer), then the most reviewed.
   const matchesByConcern = useMemo(() => {
@@ -61,9 +79,8 @@ export function ConcernFinder({ concerns, products }: { concerns: Concern[]; pro
   const panelId = `${baseId}-panel`;
 
   return (
-    <section className="relative bg-paper">
-      {/* Top padding leaves room for the hero bottle that overlaps into this section. */}
-      <div className="container-bleed pt-[26vh] sm:pt-[30vh] lg:pt-[34vh] pb-16 lg:pb-28">
+    <section id={FINDER_ID} className="relative scroll-mt-20 bg-paper">
+      <div className="container-bleed pt-16 pb-16 lg:pt-24 lg:pb-28">
         <div className="grid grid-cols-12 gap-x-4 lg:gap-x-8 gap-y-5 mb-10 lg:mb-14">
           <Reveal className="col-span-12 lg:col-span-6">
             <div className="eyebrow text-brand">{l(content.finder.eyebrow)}</div>
@@ -84,7 +101,7 @@ export function ConcernFinder({ concerns, products }: { concerns: Concern[]; pro
             role="tablist"
             aria-orientation="vertical"
             aria-label={l(content.finder.title)}
-            className="relative col-span-12 lg:col-span-4 min-w-0 flex lg:flex-col gap-2 lg:gap-0 overflow-x-auto lg:overflow-visible scrollbar-hide -mx-5 px-5 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 lg:border-t lg:border-line"
+            className="relative col-span-12 lg:col-span-4 min-w-0 flex flex-wrap lg:flex-col lg:flex-nowrap gap-2 lg:gap-0 lg:border-t lg:border-line"
           >
             {concerns.map((c, i) => {
               const Icon = concernIcon(c.icon);

@@ -11,7 +11,10 @@ import {
   Package,
   Settings,
   ShoppingBag,
-  Store,
+  Briefcase,
+  FileText,
+  Handshake,
+  Mail,
   Tag,
   Users,
   type LucideIcon,
@@ -20,6 +23,7 @@ import type { NavBadge, NavCounts } from "@/lib/admin-counts";
 import { logout } from "@/app/(admin-auth)/admin/login/actions";
 import { cn } from "@/lib/utils";
 import { assetUrl } from "@/lib/assets";
+import { profileInitials } from "@/lib/admin-profile";
 
 type NavItem = { label: string; href: string; icon: LucideIcon; countKey?: keyof NavCounts };
 
@@ -32,6 +36,14 @@ const groups: { title: string; items: NavItem[] }[] = [
       { label: "Produk", href: "/admin/products", icon: Package, countKey: "products" },
       { label: "Diskon", href: "/admin/discounts", icon: Tag, countKey: "discounts" },
       { label: "Pelanggan", href: "/admin/customers", icon: Users },
+      { label: "Newsletter", href: "/admin/newsletter", icon: Mail },
+    ],
+  },
+  {
+    title: "Tim & mitra",
+    items: [
+      { label: "Mitra Seller", href: "/admin/sellers", icon: Handshake, countKey: "sellers" },
+      { label: "Karier", href: "/admin/careers", icon: Briefcase, countKey: "careers" },
     ],
   },
   {
@@ -39,7 +51,7 @@ const groups: { title: string; items: NavItem[] }[] = [
     items: [
       { label: "Beranda", href: "/admin/homepage", icon: Home },
       { label: "Banner", href: "/admin/banners", icon: ImageIcon, countKey: "banners" },
-      { label: "Toko Offline", href: "/admin/stores", icon: Store, countKey: "stores" },
+      { label: "Halaman", href: "/admin/pages", icon: FileText },
     ],
   },
 ];
@@ -137,7 +149,7 @@ export function SidebarNav({
       <div className="border-t border-paper/15 p-3">
         <div className="flex items-center gap-3 px-2 py-1.5">
           <div className="h-9 w-9 shrink-0 rounded-full inline-flex items-center justify-center bg-peach text-brand-ink text-xs font-semibold uppercase">
-            {username.slice(0, 2)}
+            {profileInitials(username)}
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[13px] font-medium truncate">{username}</div>

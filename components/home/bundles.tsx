@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, Plus } from "lucide-react";
 import type { Product } from "@/lib/data";
 import { useCart } from "@/lib/cart";
+import { isSoldOut } from "@/lib/variants";
 import { useLocale } from "@/lib/locale-provider";
 import { Reveal, RevealStagger } from "@/components/common/scroll-reveal";
 import { formatIDR, cn } from "@/lib/utils";
@@ -16,7 +17,7 @@ const savingPct = (p: Product) =>
 function AddButton({ product, className }: { product: Product; className?: string }) {
   const { t, locale } = useLocale();
   const add = useCart((s) => s.add);
-  if (product.stock === 0) {
+  if (isSoldOut(product)) {
     return (
       <span
         className={cn(
@@ -26,6 +27,22 @@ function AddButton({ product, className }: { product: Product; className?: strin
       >
         {locale === "id" ? "Stok habis" : "Sold out"}
       </span>
+    );
+  }
+  if (product.variants.length > 0) {
+    const label = locale === "id" ? `Pilih ${product.optionName.id.toLowerCase()}` : `Choose ${product.optionName.en.toLowerCase()}`;
+    return (
+      <Link
+        href={`/products/${product.slug}`}
+        aria-label={`${label}: ${product.name}`}
+        className={cn(
+          "inline-flex items-center justify-center gap-1.5 h-11 min-w-11 px-4 rounded-full text-sm font-medium transition-colors duration-300 ease-out-quart",
+          className,
+        )}
+      >
+        <ArrowUpRight className="h-4 w-4" aria-hidden />
+        <span className="hidden sm:inline">{label}</span>
+      </Link>
     );
   }
   return (
