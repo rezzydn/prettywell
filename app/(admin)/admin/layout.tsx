@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AdminSidebar } from "@/components/admin/sidebar";
 import { AdminTopbar } from "@/components/admin/topbar";
 import { getNavCounts } from "@/lib/admin-counts";
+import { getAdminProfile } from "@/lib/site-content";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +16,9 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const counts = await getNavCounts();
-  const username = process.env.ADMIN_USER || "admin";
+  const [counts, profile] = await Promise.all([getNavCounts(), getAdminProfile()]);
+  // The saved profile name (Pengaturan), else the login name.
+  const username = profile.name || process.env.ADMIN_USER || "admin";
 
   return (
     <div className="min-h-dvh flex bg-bone/40">

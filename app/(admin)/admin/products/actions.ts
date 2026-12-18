@@ -16,6 +16,58 @@ const intOrNull = (f: FormData, k: string) => {
   return s ? Number(s) : null;
 };
 
+type VariantInput = {
+  id: string;
+  name: string;
+  image: string | null;
+  price: number | null;
+  comparePrice: number | null;
+  stock: number | null;
+  isActive: boolean;
+};
+
+const optInt = (v: unknown) =>
+  typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 1_000_000_000 ? v : null;
+
+/** Parses the editor's variants JSON; returns an error message instead when it is invalid. */
+function parseVariants(raw: unknown, productPrice: number): VariantInput[] | string {
+  let list: unknown;
+  try {
+    list = JSON.parse(String(raw ?? "[]"));
+  } catch {
+    return "Data varian tidak valid.";
+  }
+  if (!Array.isArray(list)) return "Data varian tidak valid.";
+  if (list.length > 50) return "Maksimal 50 varian.";
+  const seen = new Set<string>();
+  const out: VariantInput[] = [];
+  for (const [i, item] of list.entries()) {
+    const v = (item ?? {}) as Record<string, unknown>;
+    const name = typeof v.name === "string" ? v.name.trim().slice(0, 60) : "";
+    const label = name || `#${i + 1}`;
+    if (!name) return `Varian ${label}: nama wajib diisi.`;
+    if (seen.has(name.toLowerCase())) return `Nama varian "${name}" dipakai dua kali.`;
+    seen.add(name.toLowerCase());
+    const price = optInt(v.price);
+    const comparePrice = optInt(v.comparePrice);
+    if (price !== null && price < 1000) return `Varian ${label}: harga minimal Rp1.000.`;
+    if (comparePrice !== null && comparePrice <= (price ?? productPrice)) {
+      return `Varian ${label}: harga coret harus lebih tinggi dari harga jual.`;
+    }
+    const image = typeof v.image === "string" && v.image && v.image.length < 300 ? v.image : null;
+    out.push({
+      id: typeof v.id === "string" ? v.id.slice(0, 64) : "",
+      name,
+      image,
+      price,
+      comparePrice,
+      stock: optInt(v.stock),
+      isActive: v.isActive !== false,
+    });
+  }
+  return out;
+}
+
 function refreshShop(slugs: string[] = []) {
   revalidatePath("/admin/products");
   revalidatePath("/products");
@@ -53,6 +105,8 @@ export async function saveProduct(_prev: ProductSaveState, form: FormData): Prom
     return { ok: false, message: "Harga coret harus lebih tinggi dari harga jual.", field: "comparePrice" };
   }
   if (images.length === 0) return { ok: false, message: "Tambahkan minimal satu foto.", field: "images" };
+  const variants = parseVariants(form.get("variants"), price);
+  if (typeof variants === "string") return { ok: false, message: variants, field: "variants" };
   if (!(await prisma.category.findUnique({ where: { slug: categorySlug } }))) {
     return { ok: false, message: "Pilih kategori.", field: "category" };
   }
@@ -78,6 +132,8 @@ export async function saveProduct(_prev: ProductSaveState, form: FormData): Prom
     stock,
     isPublished: form.get("isPublished") === "on",
     sortOrder: intOrNull(form, "sortOrder") ?? 0,
+    optionNameId: text(form, "optionNameId", 30) || "Varian",
+    optionNameEn: text(form, "optionNameEn", 30) || "Variant",
   };
 
   let previousSlug: string | undefined;
@@ -97,6 +153,33 @@ export async function saveProduct(_prev: ProductSaveState, form: FormData): Prom
           data: validConcerns.map((c) => ({ productId: id, concernSlug: c.slug })),
         });
       }
+
+      // Variants: update the ones that belong to this product, create the rest, drop
+      // the ones removed in the editor (past orders keep their own name snapshot).
+      const existing = new Set(
+        (await tx.productVariant.findMany({ where: { productId: id }, select: { id: true } })).map((v) => v.id),
+      );
+      const keep: string[] = [];
+      for (const [sortOrder, v] of variants.entries()) {
+        const fields = {
+          name: v.name,
+          image: v.image,
+          price: v.price,
+          comparePrice: v.comparePrice,
+          stock: v.stock,
+          isActive: v.isActive,
+          sortOrder,
+        };
+        if (v.id && existing.has(v.id)) {
+          await tx.productVariant.update({ where: { id: v.id }, data: fields });
+          keep.push(v.id);
+        } else {
+          const vid = `v-${randomUUID().slice(0, 8)}`;
+          await tx.productVariant.create({ data: { id: vid, productId: id, ...fields } });
+          keep.push(vid);
+        }
+      }
+      await tx.productVariant.deleteMany({ where: { productId: id, id: { notIn: keep } } });
     });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {

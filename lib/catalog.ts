@@ -8,6 +8,7 @@ import type { Banner, Category, Concern, Product } from "@/lib/data";
 
 const productInclude = {
   concerns: { select: { concernSlug: true }, orderBy: { concern: { sortOrder: "asc" } } },
+  variants: { where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
 } satisfies Prisma.ProductInclude;
 
 type ProductRow = Prisma.ProductGetPayload<{ include: typeof productInclude }>;
@@ -33,6 +34,15 @@ export function toProduct(row: ProductRow): Product {
     images: row.images.map(assetUrl),
     stock: row.stock,
     isPublished: row.isPublished,
+    optionName: { id: row.optionNameId, en: row.optionNameEn },
+    variants: row.variants.map((v) => ({
+      id: v.id,
+      name: v.name,
+      image: v.image ? assetUrl(v.image) : undefined,
+      price: v.price ?? undefined,
+      comparePrice: v.comparePrice ?? undefined,
+      stock: v.stock,
+    })),
   };
 }
 
@@ -135,8 +145,16 @@ export async function getRelatedProducts(product: Product, count = 4): Promise<P
   return rows.map(toProduct);
 }
 
-export const listCategories = cache(async (): Promise<Category[]> => {
-  const rows = await prisma.category.findMany({ orderBy: [{ sortOrder: "asc" }, { slug: "asc" }] });
+/**
+ * Categories in display order. The shop passes nothing and gets only categories with at
+ * least one published product, so a new category stays hidden until its first product
+ * goes live. Admin screens pass `true` to see every category.
+ */
+export const listCategories = cache(async (includeEmpty = false): Promise<Category[]> => {
+  const rows = await prisma.category.findMany({
+    where: includeEmpty ? undefined : { products: { some: { isPublished: true } } },
+    orderBy: [{ sortOrder: "asc" }, { slug: "asc" }],
+  });
   return rows.map(toCategory);
 });
 

@@ -65,6 +65,10 @@ const config: Config = {
           "0%": { opacity: "0" },
           "100%": { opacity: "1" },
         },
+        pop: {
+          "0%": { opacity: "0", transform: "translateY(8px) scale(0.97)" },
+          "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
         marquee: {
           "0%": { transform: "translateX(0)" },
           "100%": { transform: "translateX(-50%)" },
@@ -73,6 +77,7 @@ const config: Config = {
       animation: {
         rise: "rise 0.7s cubic-bezier(0.25, 1, 0.5, 1) both",
         fade: "fade 0.6s ease-out both",
+        pop: "pop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both",
         marquee: "marquee 40s linear infinite",
       },
     },

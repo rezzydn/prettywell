@@ -1,10 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useMemo, useState } from "react";
-import { formatRupiahShort, revenueSeries } from "@/lib/admin-data";
+import { formatRupiahShort } from "@/lib/admin-data";
+import type { DayPoint } from "@/lib/admin-dashboard";
 
-export function RevenueChart() {
-  const data = revenueSeries;
+const RANGES = [7, 14, 30] as const;
+
+/** Daily revenue of real sales (paid + COD), Jakarta days. The range lives in the URL (?range=). */
+export function RevenueChart({ data, range }: { data: DayPoint[]; range: number }) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   const W = 760;
@@ -13,18 +17,18 @@ export function RevenueChart() {
   const padY = 24;
   const gradId = useId();
 
-  const max = Math.max(...data.map((d) => d.revenue));
-  const min = Math.min(...data.map((d) => d.revenue));
-  const range = Math.max(1, max - min);
+  // Baseline at zero so a quiet day reads as zero, not as the bottom of a zoomed-in scale.
+  const min = 0;
+  const span = Math.max(1, ...data.map((d) => d.revenue));
 
   const points = useMemo(
     () =>
       data.map((d, i) => {
         const x = padX + (i / (data.length - 1)) * (W - padX * 2);
-        const y = padY + (1 - (d.revenue - min) / range) * (H - padY * 2);
+        const y = padY + (1 - (d.revenue - min) / span) * (H - padY * 2);
         return { x, y, ...d };
       }),
-    [data, min, range],
+    [data, span],
   );
 
   const linePath = points.reduce(
@@ -35,7 +39,8 @@ export function RevenueChart() {
     linePath + ` L ${points[points.length - 1].x} ${H - padY} L ${points[0].x} ${H - padY} Z`;
 
   const total = data.reduce((s, d) => s + d.revenue, 0);
-  const avgOrders = Math.round(data.reduce((s, d) => s + d.orders, 0) / data.length);
+  const orderCount = data.reduce((s, d) => s + d.orders, 0);
+  const avgOrders = orderCount / data.length;
   const hover = hoverIdx !== null ? points[hoverIdx] : null;
 
   return (
@@ -43,29 +48,36 @@ export function RevenueChart() {
       <div className="flex items-start justify-between gap-4 p-5 lg:p-6 border-b border-line">
         <div>
           <div className="text-[10px] uppercase tracking-[0.22em] text-ink-soft font-medium">
-            Pendapatan · 14 hari terakhir
+            Pendapatan · {range} hari terakhir
           </div>
           <div className="mt-2 font-display text-[28px] tracking-tight leading-none tabular-nums">
             {formatRupiahShort(total)}
           </div>
           <div className="mt-2 text-[12px] text-ink-soft">
-            Rata-rata <span className="tabular-nums text-ink">{avgOrders}</span> pesanan/hari
+            {orderCount ? (
+              <>
+                <span className="tabular-nums text-ink">{orderCount.toLocaleString("id-ID")}</span> pesanan · rata-rata{" "}
+                <span className="tabular-nums text-ink">{avgOrders.toLocaleString("id-ID", { maximumFractionDigits: 1 })}</span>/hari
+              </>
+            ) : (
+              "Belum ada penjualan di periode ini."
+            )}
           </div>
         </div>
         <div className="flex items-center gap-1 text-[12px] text-ink-soft">
-          {(["7H", "14H", "30H"] as const).map((p, i) => (
-            <button
-              key={p}
-              type="button"
+          {RANGES.map((r) => (
+            <Link
+              key={r}
+              href={`/admin?range=${r}`}
+              scroll={false}
+              aria-current={r === range ? "true" : undefined}
               className={
-                "h-9 min-w-11 px-2.5 transition-colors " +
-                (i === 1
-                  ? "bg-ink text-paper"
-                  : "text-ink-soft hover:text-ink hover:bg-bone")
+                "inline-flex h-9 min-w-11 items-center justify-center px-2.5 transition-colors " +
+                (r === range ? "bg-ink text-paper" : "text-ink-soft hover:text-ink hover:bg-bone")
               }
             >
-              {p}
-            </button>
+              {r}H
+            </Link>
           ))}
         </div>
       </div>
@@ -180,5 +192,5 @@ export function RevenueChart() {
 
 function formatDate(iso: string) {
   const d = new Date(iso);
-  return d.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+  return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "UTC" });
 }

@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   description:
     "Skincare lokal Indonesia untuk pelajar. Formulasi efektif, harga ramah uang jajan, diracik di Kediri.",
-  metadataBase: new URL("https://prettywell.co"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://prettywell.shop"),
   openGraph: {
     title: "Prettywell · Skincare untuk pelajar",
     description: "Formulasi efektif, harga ramah pelajar.",

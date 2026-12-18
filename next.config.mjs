@@ -9,6 +9,13 @@ const nextConfig = {
     // Admin product photos (up to 5 MB) are uploaded through a server action.
     serverActions: { bodySizeLimit: "6mb" },
   },
+  // CeraMON 50mL and 10mL were merged into one product with a size picker.
+  async redirects() {
+    return [
+      { source: "/products/ceramon-50ml", destination: "/products/ceramon", permanent: true },
+      { source: "/products/ceramon-10ml", destination: "/products/ceramon", permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },

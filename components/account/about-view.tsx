@@ -1,237 +1,176 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowUpRight, Quote } from "lucide-react";
+import { ArrowUpRight, MessageCircle } from "lucide-react";
 import { useLocale } from "@/lib/locale-provider";
 import { PageHeader } from "@/components/products/page-header";
 import { Reveal } from "@/components/common/scroll-reveal";
 import { Parallax } from "@/components/common/parallax";
+import { assetUrl } from "@/lib/assets";
+import { CtaLink, isWhatsApp } from "@/components/common/cta-link";
+import { pick, type L } from "@/lib/pages/schema";
+import type { AboutContent } from "@/lib/pages/about";
 
-const content = {
-  id: {
-    eyebrow: "Tentang Kami",
-    title: ["Skincare yang", "mendengarkan."],
-    subtitle:
-      "Prettywell Official, brand lokal yang lahir dari kamar kos pelajar, dengan satu keyakinan, skincare efektif tidak harus mahal.",
-    storyEyebrow: "Asal mula",
-    storyYear: "Juni 2020",
-    storyTitle: "Lahir dari kamar kos minimalis.",
-    storyParas: [
-      "Prettywell didirikan pada Juni 2020 oleh Intan Kurnia Isabela dari sebuah kamar kos minimalis di dekat kampus, dengan modal yang sangat terbatas. Idenya sederhana, menciptakan produk skincare yang efektif sekaligus murah, untuk anak SMA dan mahasiswa.",
-      "Saat itu, masih sangat sedikit brand lokal yang benar-benar sesuai dengan kantong pelajar. Dengan tekad menjawab keresahan teman-teman sebayanya, Intan menggulirkan tagline yang sampai sekarang menjadi janji kami, \u201Cskincare untuk pelajar, skincare kantong pelajar\u201D.",
-      "Selama dua tahun pertama, Prettywell tumbuh bersama lebih dari 1.000 pejuang jerawat di Indonesia. Sampai hari ini, kami berkomitmen pada efektivitas formula, pelayanan konsultasi yang menyenangkan, dan terus mendengarkan setiap masukan dari pelanggan.",
-    ],
-    quote:
-      "The ability to be a good listener makes you a good seller.",
-    quoteAttr: "Intan Kurnia Isabela, Founder",
-    valuesEyebrow: "Nilai kami",
-    valuesTitle: "Tiga hal yang tidak kami kompromikan.",
-    valuesIntro:
-      "Prettywell percaya kosmetik harus memberikan hasil. Kami terus memformulasikan produk yang lembut sekaligus efektif, dengan formulasi paling mutakhir yang menyesuaikan kondisi kulit pelanggan. Kami melayani yang ingin tahu, yang paham bahwa skincare bukan tebak-tebakan.",
-    values: [
-      {
-        kicker: "01",
-        title: "Efektif lebih dulu.",
-        body: "Setiap produk harus bekerja. Kami memilih bahan aktif yang sudah teruji dan menahan diri dari bahan yang hanya cantik di label.",
-      },
-      {
-        kicker: "02",
-        title: "Disesuaikan dengan kulitmu.",
-        body: "Kami memperbarui formulasi berdasarkan kondisi kulit pelanggan yang nyata, bukan mengikuti tren marketing yang silih berganti.",
-      },
-      {
-        kicker: "03",
-        title: "Untuk yang ingin tahu.",
-        body: "Dulu kami mulai untuk pelajar. Sekarang untuk siapa pun yang ingin memahami isi botolnya, bukan sekadar memakainya.",
-      },
-    ],
-    tagline: "Formula jujur, harga masuk akal.",
-    ctaTitle: "Mau tahu di balik formulasi kami?",
-    ctaBody:
-      "Kami menulis catatan formulasi setiap kali menerbitkan produk baru. Tanpa bahasa marketing, hanya alasan teknis di balik setiap bahan.",
-    ctaLabel: "Jelajahi produk",
-  },
-  en: {
-    eyebrow: "About Us",
-    title: ["Skincare that", "actually listens."],
-    subtitle:
-      "Prettywell Official, a local brand born in a student dorm room, with one belief, effective skincare should not be expensive.",
-    storyEyebrow: "Origin",
-    storyYear: "June 2020",
-    storyTitle: "Started in a small dorm room.",
-    storyParas: [
-      "Prettywell was founded in June 2020 by Intan Kurnia Isabela in a small dorm room near her campus, with very limited capital. The idea was simple, create skincare that is both effective and affordable for high school and university students.",
-      "At the time, very few local brands were genuinely priced for student wallets. Determined to answer the worries of her own peers, Intan launched the tagline that is still our promise today, \u201Cskincare for students, priced for students\u201D.",
-      "Through our first two years, Prettywell grew with more than 1,000 acne fighters across Indonesia. Today, we stay committed to formula effectiveness, a friendly consultation experience, and listening to every piece of customer feedback.",
-    ],
-    quote:
-      "The ability to be a good listener makes you a good seller.",
-    quoteAttr: "Intan Kurnia Isabela, Founder",
-    valuesEyebrow: "Our values",
-    valuesTitle: "Three things we never compromise.",
-    valuesIntro:
-      "Prettywell believes cosmetics should deliver on results. We work hard to create gentle yet effective products with up-to-date formulations that match real customer skin conditions. We serve the curious, the kind who understand that skincare is not guesswork.",
-    values: [
-      {
-        kicker: "01",
-        title: "Effective first.",
-        body: "Every product has to work. We choose actives with real evidence and skip ingredients that only look good on the label.",
-      },
-      {
-        kicker: "02",
-        title: "Tuned to your skin.",
-        body: "We update formulas based on real customer skin conditions, not whichever marketing trend is loudest this season.",
-      },
-      {
-        kicker: "03",
-        title: "For the curious.",
-        body: "We started out for students. Today it is for anyone who wants to understand what is inside the bottle, not just spread it on their face.",
-      },
-    ],
-    tagline: "Honest formulas, sensible prices.",
-    ctaTitle: "Curious about what is inside our formulas?",
-    ctaBody:
-      "We publish formulation notes every time we ship a new product. No marketing fluff, just the technical reasons behind every ingredient.",
-    ctaLabel: "Explore products",
-  },
-} as const;
-
-export function AboutView() {
+export function AboutView({ content: p }: { content: AboutContent }) {
   const { locale } = useLocale();
-  const c = content[locale];
+  const t = (v: L) => pick(v, locale);
+  const c = {
+    eyebrow: t(p.header.eyebrow),
+    title: [t(p.header.titleTop), t(p.header.titleBottom)],
+    subtitle: t(p.header.subtitle),
+    image: assetUrl(p.showcase.image),
+    imageAlt: t(p.showcase.alt),
+    storyEyebrow: t(p.story.eyebrow),
+    storyTitle: t(p.story.title),
+    timeline: p.story.timeline.map((s) => ({ when: t(s.when), title: t(s.title), body: t(s.body) })),
+    quote: t(p.quote.quote),
+    quoteName: p.quote.name,
+    quoteRole: t(p.quote.role),
+    initials: p.quote.initials.slice(0, 3),
+    valuesEyebrow: t(p.values.eyebrow),
+    valuesTitle: t(p.values.title),
+    values: p.values.items.map((v) => ({ title: t(v.title), body: t(v.body) })),
+    closeTitle: [t(p.close.titleTop), t(p.close.titleBottom)],
+    closeBody: t(p.close.body),
+    primary: { label: t(p.close.primaryLabel), href: p.close.primaryHref },
+    secondary: { label: t(p.close.secondaryLabel), href: p.close.secondaryHref },
+  };
 
   return (
     <>
-      <PageHeader
-        eyebrow={c.eyebrow}
-        title={[...c.title]}
-        subtitle={c.subtitle}
-      />
+      <PageHeader eyebrow={c.eyebrow} title={[...c.title]} subtitle={c.subtitle} />
 
-      {/* Origin story */}
-      <section className="container-bleed py-16 lg:py-24">
-        <div className="grid grid-cols-12 gap-x-6 gap-y-10 max-w-6xl">
-          <Reveal className="col-span-12 md:col-span-3">
-            <div className="eyebrow text-brand">{c.storyEyebrow}</div>
-            <Parallax speed={0.35} className="mt-3">
-              <div className="font-display text-5xl md:text-6xl text-brand tabular-nums leading-none">
-                {c.storyYear}
-              </div>
+      {/* The range today: a wide, slowly drifting showcase */}
+      <section aria-label={c.imageAlt} className="overflow-hidden bg-paper">
+        <div className="container-bleed pt-10 lg:pt-14">
+          <div className="relative overflow-hidden rounded-3xl bg-brand-tint">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2"
+              style={{ background: "radial-gradient(60% 80% at 50% 100%, oklch(86% 0.13 140 / 0.35), transparent 70%)" }}
+            />
+            <Parallax speed={0.25} className="relative mx-auto max-w-5xl px-6 pt-8 sm:px-10 sm:pt-12">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={c.image}
+                alt={c.imageAlt}
+                loading="lazy"
+                className="block h-auto w-full select-none drop-shadow-[0_30px_50px_rgba(20,12,30,0.18)]"
+                draggable={false}
+              />
             </Parallax>
-          </Reveal>
-
-          <div className="col-span-12 md:col-span-8 md:col-start-5">
-            <Reveal>
-              <h2 className="font-display text-3xl md:text-5xl tracking-tight balance">
-                {c.storyTitle}
-              </h2>
-            </Reveal>
-            <div className="mt-7 space-y-5 text-ink-muted leading-relaxed pretty max-w-prose">
-              {c.storyParas.map((p, i) => (
-                <Reveal key={i} delay={0.05 + i * 0.04}>
-                  <p>{p}</p>
-                </Reveal>
-              ))}
-            </div>
           </div>
         </div>
       </section>
 
-      {/* Founder pull quote */}
-      <section className="bg-brand text-paper relative overflow-hidden">
-        <div className="container-bleed py-20 lg:py-28 relative">
-          <Quote
-            className="absolute left-6 top-12 lg:left-12 lg:top-16 h-16 w-16 lg:h-24 lg:w-24 text-paper/15"
-            aria-hidden
-          />
+      {/* Journey: three dated steps on a line */}
+      <section className="container-bleed py-20 lg:py-28">
+        <div className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-12">
+          <Reveal className="lg:col-span-4">
+            <div className="lg:sticky lg:top-32">
+              <div className="eyebrow text-brand">{c.storyEyebrow}</div>
+              <h2 className="mt-4 font-display text-4xl tracking-tight balance md:text-5xl">{c.storyTitle}</h2>
+            </div>
+          </Reveal>
+
+          <ol className="relative lg:col-span-7 lg:col-start-6">
+            {/* the line */}
+            <span aria-hidden className="absolute bottom-3 left-[7px] top-3 w-px bg-line" />
+            {c.timeline.map((step, i) => (
+              <li key={i} className="relative pb-12 pl-10 last:pb-0">
+                <span
+                  aria-hidden
+                  className={
+                    i === c.timeline.length - 1
+                      ? "absolute left-0 top-1.5 h-[15px] w-[15px] rounded-full bg-brand ring-4 ring-brand-tint"
+                      : "absolute left-0 top-1.5 h-[15px] w-[15px] rounded-full border-2 border-brand bg-paper"
+                  }
+                />
+                <Reveal delay={0.05 + i * 0.06}>
+                  <p className="eyebrow tabular-nums text-brand">{step.when}</p>
+                  <h3 className="mt-2 font-display text-2xl tracking-tight md:text-3xl">{step.title}</h3>
+                  <p className="mt-3 max-w-prose leading-relaxed text-ink-muted pretty">{step.body}</p>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Founder: the line the brand is built on */}
+      <section className="relative overflow-hidden bg-brand text-paper">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -right-10 -top-24 select-none font-display text-[22rem] leading-none text-paper/[0.06] lg:text-[32rem]"
+        >
+          &ldquo;
+        </span>
+        <div className="container-bleed relative py-20 lg:py-28">
           <Reveal>
-            <blockquote className="max-w-4xl mx-auto text-center">
-              <p className="font-display italic font-light text-3xl md:text-5xl lg:text-6xl leading-[1.1] tracking-tight balance">
-                &ldquo;{c.quote}&rdquo;
-              </p>
-              <footer className="mt-10 eyebrow text-paper/70">
-                {c.quoteAttr}
-              </footer>
-            </blockquote>
+            <figure className="max-w-4xl">
+              <blockquote>
+                <p className="font-display text-[2rem] font-light italic leading-[1.12] tracking-tight balance sm:text-5xl lg:text-6xl">
+                  &ldquo;{c.quote}&rdquo;
+                </p>
+              </blockquote>
+              <figcaption className="mt-10 flex items-center gap-4">
+                <span
+                  aria-hidden
+                  className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-paper font-display text-lg text-brand"
+                >
+                  {c.initials}
+                </span>
+                <span>
+                  <span className="block font-medium">{c.quoteName}</span>
+                  <span className="block text-sm text-paper/70">{c.quoteRole}</span>
+                </span>
+              </figcaption>
+            </figure>
           </Reveal>
         </div>
       </section>
 
       {/* Values */}
-      <section className="container-bleed py-16 lg:py-24">
-        <div className="grid grid-cols-12 gap-x-6 gap-y-10 max-w-6xl">
-          <Reveal className="col-span-12 md:col-span-4">
-            <div className="eyebrow text-brand mb-4">{c.valuesEyebrow}</div>
-            <h2 className="font-display text-3xl md:text-5xl tracking-tight balance">
-              {c.valuesTitle}
-            </h2>
-          </Reveal>
-
-          <div className="col-span-12 md:col-span-7 md:col-start-6">
-            <Reveal>
-              <p className="text-ink-muted leading-relaxed pretty max-w-prose">
-                {c.valuesIntro}
-              </p>
-            </Reveal>
-
-            <ul className="mt-12 border-t border-line">
-              {c.values.map((v, i) => (
-                <Reveal key={v.kicker} delay={0.05 + i * 0.05}>
-                  <li className="grid grid-cols-12 gap-4 py-8 border-b border-line">
-                    <div className="col-span-2 md:col-span-2 eyebrow text-ink-soft tabular-nums pt-1">
-                      {v.kicker}
-                    </div>
-                    <div className="col-span-10 md:col-span-10">
-                      <h3 className="font-display text-2xl md:text-3xl tracking-tight">
-                        {v.title}
-                      </h3>
-                      <p className="mt-3 text-ink-muted leading-relaxed pretty max-w-prose">
-                        {v.body}
-                      </p>
-                    </div>
-                  </li>
-                </Reveal>
-              ))}
-            </ul>
-          </div>
-        </div>
+      <section className="container-bleed py-20 lg:py-28">
+        <Reveal className="max-w-2xl">
+          <div className="eyebrow text-brand">{c.valuesEyebrow}</div>
+          <h2 className="mt-4 font-display text-4xl tracking-tight balance md:text-5xl">{c.valuesTitle}</h2>
+        </Reveal>
+        <ol className="mt-12 grid grid-cols-1 border-t border-line md:grid-cols-3 md:border-t-0">
+          {c.values.map((v, i) => (
+            <li key={i} className="border-b border-line py-8 md:border-b-0 md:border-t md:py-0 md:pr-10 md:pt-8">
+              <Reveal delay={0.05 + i * 0.06}>
+                <span className="font-display text-6xl leading-none text-brand/25 tabular-nums">{i + 1}</span>
+                <h3 className="mt-4 font-display text-2xl tracking-tight">{v.title}</h3>
+                <p className="mt-3 max-w-prose leading-relaxed text-ink-muted pretty">{v.body}</p>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      {/* Tagline pull */}
-      <section className="bg-bone/40 border-y border-line">
-        <div className="container-bleed py-20 lg:py-28">
-          <Reveal>
-            <p className="font-display text-3xl md:text-5xl lg:text-6xl leading-[1.05] tracking-tight balance max-w-5xl">
-              <span className="text-ink-soft">&ldquo;</span>
-              {c.tagline}
-              <span className="text-ink-soft">&rdquo;</span>
-            </p>
-            <div className="mt-6 eyebrow text-brand">
-              {locale === "id" ? "Janji sejak 2020" : "Our promise since 2020"}
+      {/* Close: the promise, and the two next steps */}
+      <section className="container-bleed pb-20 lg:pb-28">
+        <Reveal>
+          <div className="grid grid-cols-1 items-end gap-8 rounded-3xl bg-brand-tint px-6 py-12 sm:px-10 lg:grid-cols-12 lg:px-14 lg:py-16">
+            <div className="lg:col-span-7">
+              <h2 className="font-display text-4xl leading-[1.02] tracking-tight balance md:text-6xl">
+                {c.closeTitle[0]}
+                <span className="block font-light italic text-brand">{c.closeTitle[1]}</span>
+              </h2>
+              <p className="mt-5 max-w-prose leading-relaxed text-ink-muted pretty">{c.closeBody}</p>
             </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section>
-        <div className="container-bleed py-16 lg:py-20 grid grid-cols-12 gap-x-6 gap-y-8 items-center">
-          <div className="col-span-12 lg:col-span-7">
-            <h2 className="font-display text-3xl md:text-5xl tracking-tight balance max-w-2xl">
-              {c.ctaTitle}
-            </h2>
-            <p className="mt-4 text-ink-muted max-w-prose pretty">{c.ctaBody}</p>
+            <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+              <CtaLink href={c.primary.href} variant="primary">
+                {c.primary.label}
+                <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </CtaLink>
+              <CtaLink href={c.secondary.href} variant="secondary">
+                {isWhatsApp(c.secondary.href) && <MessageCircle className="h-4 w-4" aria-hidden />}
+                {c.secondary.label}
+              </CtaLink>
+            </div>
           </div>
-          <div className="col-span-12 lg:col-span-5 lg:flex lg:justify-end">
-            <Link
-              href="/products"
-              className="inline-flex items-center gap-2 bg-ink text-paper px-7 h-12 hover:bg-brand transition-colors text-sm font-medium"
-            >
-              {c.ctaLabel}
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
+        </Reveal>
       </section>
     </>
   );

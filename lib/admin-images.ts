@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { assetUrl } from "@/lib/assets";
 import { putAsset } from "@/lib/storage";
 
-export const IMAGE_FOLDERS = ["products", "banners", "home"] as const;
+export const IMAGE_FOLDERS = ["products", "banners", "home", "pages"] as const;
 export type ImageFolder = (typeof IMAGE_FOLDERS)[number];
 export type UploadResult = { ok: true; key: string; url: string } | { ok: false; message: string };
 

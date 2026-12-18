@@ -131,6 +131,8 @@ const make = (
   comparePrice: extras.comparePrice,
   stock: null,
   isPublished: true,
+  optionName: { id: "Varian", en: "Variant" },
+  variants: [],
 });
 
 export const seedProducts: Product[] = [
