@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import type { Order } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { configuredOrigin } from "@/lib/site-url";
 import { lineKey, VARIANT_SEP } from "@/lib/cart-key";
 import { newOrderNumber, releaseOrder } from "@/lib/orders";
 import {
@@ -320,7 +321,7 @@ export async function placeOrder(
 }
 
 async function siteOrigin() {
-  const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+  const fromEnv = configuredOrigin();
   if (fromEnv) return fromEnv;
   const h = headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3001";

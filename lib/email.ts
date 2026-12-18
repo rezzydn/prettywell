@@ -4,6 +4,8 @@
  *
  * Env: RESEND_API_KEY, EMAIL_FROM (e.g. "Prettywell <info@prettywell.shop>", a domain verified in Resend).
  */
+import { configuredOrigin } from "@/lib/site-url";
+
 export const emailConfigured = () => Boolean(process.env.RESEND_API_KEY);
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -48,6 +50,6 @@ export async function sendActionEmail(opts: {
 
 /** Absolute site origin for links in emails. */
 export function siteUrl(path: string) {
-  const base = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001").replace(/\/+$/, "");
+  const base = configuredOrigin() ?? "http://localhost:3001";
   return `${base}${path}`;
 }

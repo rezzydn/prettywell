@@ -1,3 +1,4 @@
+import { configuredOrigin } from "@/lib/site-url";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
@@ -12,7 +13,7 @@ import { canFulfill, orderStatus, paidWith, shippingLabel, waDigits, wib } from 
 import { FulfillmentPanel } from "@/components/admin/fulfillment-panel";
 
 function siteOrigin() {
-  const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+  const fromEnv = configuredOrigin();
   if (fromEnv) return fromEnv;
   const h = headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3001";

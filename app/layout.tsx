@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { configuredOrigin } from "@/lib/site-url";
 import { Fraunces, Inter } from "next/font/google";
 import "../styles/globals.css";
 
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
   },
   description:
     "Skincare lokal Indonesia untuk pelajar. Formulasi efektif, harga ramah uang jajan, diracik di Kediri.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://prettywell.shop"),
+  metadataBase: new URL(configuredOrigin() ?? "https://prettywell.shop"),
   openGraph: {
     title: "Prettywell · Skincare untuk pelajar",
     description: "Formulasi efektif, harga ramah pelajar.",
