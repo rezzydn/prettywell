@@ -1,7 +1,7 @@
 import { CheckoutView, type CheckoutMember } from "@/components/cart/checkout-view";
 import { getCurrentCustomer, getMemberStatus } from "@/lib/customer-auth";
 
-export const metadata = { title: "Checkout" };
+export const metadata = { title: "Checkout", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 /** Local "0812…" form of a stored 62… number, for the phone field. */

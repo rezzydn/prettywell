@@ -5,7 +5,7 @@ import { listMemberOrders } from "@/lib/customer-orders";
 import { emailConfigured } from "@/lib/email";
 import { TIER_LABEL, perkFor, perkLines } from "@/lib/membership";
 
-export const metadata = { title: "Akun saya" };
+export const metadata = { title: "Akun saya", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 const NOTICES: Record<string, string> = {
