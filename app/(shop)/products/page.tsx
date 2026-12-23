@@ -4,7 +4,10 @@ import { ProductsHeader } from "@/components/products/products-header";
 import { listCategories, listConcerns, listProducts } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Produk" };
+export const metadata = {
+  title: "Produk",
+  description: "Semua produk Prettywell: pelembap CeraMON, toner, serum, clay mask, lip sunscreen, dan paket hemat. Harga resmi langsung dari brand.",
+};
 
 export default async function ProductsPage() {
   const [products, categories, concerns] = await Promise.all([

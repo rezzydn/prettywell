@@ -3,7 +3,7 @@ import { OrdersView } from "@/components/account/orders-view";
 import { getCurrentCustomer } from "@/lib/customer-auth";
 import { listMemberOrders } from "@/lib/customer-orders";
 
-export const metadata = { title: "Pesanan saya" };
+export const metadata = { title: "Pesanan saya", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 const PER_PAGE = 20;

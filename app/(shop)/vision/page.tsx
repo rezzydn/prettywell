@@ -3,7 +3,10 @@ import { listProducts } from "@/lib/catalog";
 import { fromPrice } from "@/lib/variants";
 import { getPageContent } from "@/lib/site-content";
 
-export const metadata = { title: "Visi & Misi" };
+export const metadata = {
+  title: "Visi & Misi",
+  description: "Visi dan misi Prettywell: skincare yang jujur, efektif, dan terjangkau untuk kulit remaja Indonesia.",
+};
 
 export default async function VisionPage() {
   // The "sensibly priced" promise quotes the real entry price, so it never goes stale.

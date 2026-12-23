@@ -10,7 +10,10 @@ import { Newsletter } from "@/components/home/newsletter";
 import type { Product } from "@/lib/data";
 import { listBanners, listCategories, listConcerns, listProducts } from "@/lib/catalog";
 import { cookies } from "next/headers";
-import { getHomeContent, getPromoPopup } from "@/lib/site-content";
+import { getHomeContent, getPromoPopup, getSiteContact, getSocialLinks } from "@/lib/site-content";
+import { JsonLd } from "@/components/common/json-ld";
+import { SITE_DESCRIPTION, SITE_NAME, absoluteUrl, siteOrigin } from "@/lib/seo";
+import { assetUrl } from "@/lib/assets";
 import { PromoPopup } from "@/components/home/promo-popup";
 import { ADMIN_COOKIE, verifySessionToken } from "@/lib/admin-auth";
 import type { SectionKey } from "@/lib/home-content";
@@ -26,13 +29,15 @@ function reviewStats(products: Product[]) {
 }
 
 export default async function HomePage({ searchParams }: { searchParams: { popup?: string } }) {
-  const [products, categories, concerns, banners, content, popup] = await Promise.all([
+  const [products, categories, concerns, banners, content, popup, contact, socials] = await Promise.all([
     listProducts(),
     listCategories(),
     listConcerns(),
     listBanners(),
     getHomeContent(),
     getPromoPopup(),
+    getSiteContact(),
+    getSocialLinks(),
   ]);
   // Admins can open /?popup=preview to see the pop-up even when it is switched off or already seen.
   const preview = searchParams.popup === "preview" && (await verifySessionToken(cookies().get(ADMIN_COOKIE)?.value));
@@ -49,8 +54,32 @@ export default async function HomePage({ searchParams }: { searchParams: { popup
     newsletter: () => <Newsletter />,
   };
 
+  // Who we are, for search engines: name, logo, contact and social profiles.
+  const origin = siteOrigin();
+  const structured = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: origin,
+      logo: absoluteUrl(assetUrl("logo/pwlogo.png")),
+      email: contact.email,
+      sameAs: Object.values(socials).filter(Boolean),
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer service",
+        telephone: `+${contact.whatsapp}`,
+        email: contact.email,
+        areaServed: "ID",
+        availableLanguage: ["id", "en"],
+      },
+    },
+    { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: origin, description: SITE_DESCRIPTION, inLanguage: "id-ID" },
+  ];
+
   return (
     <HomeContentProvider value={content}>
+      <JsonLd data={structured} />
       <Hero
         rating={stats.rating}
         reviewCount={stats.reviewCount}

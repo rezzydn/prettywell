@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { configuredOrigin } from "@/lib/site-url";
+import { SHARE_IMAGE, SITE_DESCRIPTION, SITE_NAME, siteOrigin } from "@/lib/seo";
 import { Fraunces, Inter } from "next/font/google";
 import "../styles/globals.css";
 
@@ -23,14 +23,19 @@ export const metadata: Metadata = {
     default: "Prettywell · Skincare untuk pelajar",
     template: "%s · Prettywell",
   },
-  description:
-    "Skincare lokal Indonesia untuk pelajar. Formulasi efektif, harga ramah uang jajan, diracik di Kediri.",
-  metadataBase: new URL(configuredOrigin() ?? "https://prettywell.shop"),
+  description: SITE_DESCRIPTION,
+  metadataBase: new URL(siteOrigin()),
+  // "./" = each page's own address without query strings, so filtered or tracked links count as one page.
+  alternates: { canonical: "./" },
   openGraph: {
     title: "Prettywell · Skincare untuk pelajar",
     description: "Formulasi efektif, harga ramah pelajar.",
     type: "website",
+    siteName: SITE_NAME,
+    locale: "id_ID",
+    images: [SHARE_IMAGE],
   },
+  twitter: { card: "summary_large_image", images: [SHARE_IMAGE.url] },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
