@@ -2,10 +2,12 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { JobEditor } from "@/components/admin/job-editor";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const metadata = { title: "Lowongan baru" };
 
-export default function NewJobPage() {
+export default async function NewJobPage() {
+  await requireAdmin();
   return (
     <div className="max-w-[1100px] mx-auto">
       <Link href="/admin/careers" className="mb-6 inline-flex items-center gap-1.5 text-[13px] text-ink-soft hover:text-ink">

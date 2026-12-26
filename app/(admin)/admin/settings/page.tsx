@@ -8,12 +8,14 @@ import { SiteContactForm } from "@/components/admin/site-contact-form";
 import { PromoPopupForm } from "@/components/admin/promo-popup-form";
 import { getMembershipRules } from "@/lib/customer-auth";
 import { getAdminProfile, getPromoBar, getPromoPopup, getSiteContact, getSocialLinks, getStudioLocation } from "@/lib/site-content";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Pengaturan" };
 
 /** Only settings that actually save live here; each card has its own save button. */
 export default async function AdminSettingsPage() {
+  await requireAdmin();
   const [studio, profile, rules, promo, socials, contact, popup] = await Promise.all([
     getStudioLocation(),
     getAdminProfile(),

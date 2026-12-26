@@ -3,6 +3,7 @@ import { AdminSidebar } from "@/components/admin/sidebar";
 import { AdminTopbar } from "@/components/admin/topbar";
 import { getNavCounts } from "@/lib/admin-counts";
 import { getAdminProfile } from "@/lib/site-content";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,8 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  // Never trust middleware alone: no session, no studio (see lib/admin-guard).
+  await requireAdmin();
   const [counts, profile] = await Promise.all([getNavCounts(), getAdminProfile()]);
   // The saved profile name (Pengaturan), else the login name.
   const username = profile.name || process.env.ADMIN_USER || "admin";

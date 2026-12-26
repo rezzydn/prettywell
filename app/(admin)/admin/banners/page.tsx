@@ -1,11 +1,13 @@
 import { prisma } from "@/lib/db";
 import { assetUrl } from "@/lib/assets";
 import { BannersView } from "@/components/admin/banners-view";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Banner" };
 
 export default async function AdminBannersPage() {
+  await requireAdmin();
   const rows = await prisma.banner.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }] });
   return (
     <BannersView

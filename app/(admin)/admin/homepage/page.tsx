@@ -2,11 +2,13 @@ import { prisma } from "@/lib/db";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { HomeEditor } from "@/components/admin/home-editor";
 import { getHomeContent, getHomeContentMeta } from "@/lib/site-content";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Beranda" };
 
 export default async function AdminHomepagePage() {
+  await requireAdmin();
   const [content, meta, banner] = await Promise.all([
     getHomeContent(),
     getHomeContentMeta(),

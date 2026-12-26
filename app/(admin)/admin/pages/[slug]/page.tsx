@@ -5,6 +5,7 @@ import { AdminPageHeader } from "@/components/admin/page-header";
 import { PageEditor } from "@/components/admin/page-editor";
 import { PAGES, isPageSlug } from "@/lib/pages";
 import { getPageContent, getPagesMeta } from "@/lib/site-content";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
 }
 
 export default async function AdminPageEdit({ params }: { params: { slug: string } }) {
+  await requireAdmin();
   if (!isPageSlug(params.slug)) notFound();
   const slug = params.slug;
   const [content, meta] = await Promise.all([getPageContent(slug), getPagesMeta()]);

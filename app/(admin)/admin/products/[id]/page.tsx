@@ -4,11 +4,13 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { ProductEditor } from "@/components/admin/product-editor";
 import { editorOptions, getProductDraft } from "@/lib/admin-products";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Edit produk" };
 
 export default async function EditProductPage({ params }: { params: { id: string } }) {
+  await requireAdmin();
   const [draft, { categories, concerns }] = await Promise.all([
     getProductDraft(decodeURIComponent(params.id)),
     editorOptions(),

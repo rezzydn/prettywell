@@ -15,6 +15,7 @@ import {
 } from "@/lib/seller-applications";
 import { cn } from "@/lib/utils";
 import { deleteJobApplication, saveJobApplicationNote, setJobApplicationStatus } from "../actions";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Lamaran" };
@@ -42,6 +43,7 @@ function waLink(a: JobApplication) {
 type Params = { status?: string; job?: string; q?: string };
 
 export default async function JobApplicationsPage({ searchParams }: { searchParams: Params }) {
+  await requireAdmin();
   const status = isApplicationStatus(searchParams.status) ? searchParams.status : null;
   const job = searchParams.job ?? null; // a job id, "open" for open applications, or null for all
   const q = (searchParams.q ?? "").trim().slice(0, 60);

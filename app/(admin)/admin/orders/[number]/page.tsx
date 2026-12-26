@@ -11,6 +11,7 @@ import { AdminPageHeader } from "@/components/admin/page-header";
 import { StatusPill } from "@/components/admin/status-pill";
 import { canFulfill, orderStatus, paidWith, shippingLabel, waDigits, wib } from "@/lib/admin-orders";
 import { FulfillmentPanel } from "@/components/admin/fulfillment-panel";
+import { requireAdmin } from "@/lib/admin-guard";
 
 function siteOrigin() {
   const fromEnv = configuredOrigin();
@@ -28,6 +29,7 @@ export async function generateMetadata({ params }: { params: { number: string } 
 }
 
 export default async function AdminOrderPage({ params }: { params: { number: string } }) {
+  await requireAdmin();
   const found = await prisma.order.findUnique({ where: { number: params.number } });
   if (!found) notFound();
   // Pending online orders ask Xendit directly, in case a webhook was missed.

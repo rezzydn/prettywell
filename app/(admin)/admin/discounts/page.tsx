@@ -8,6 +8,7 @@ import { AdminPageHeader } from "@/components/admin/page-header";
 import { StatusPill } from "@/components/admin/status-pill";
 import { PromoEditor, type PromoDraft } from "@/components/admin/promo-editor";
 import { setPromoActive } from "./actions";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Diskon" };
@@ -59,6 +60,7 @@ export default async function AdminDiscountsPage({
 }: {
   searchParams: { edit?: string; new?: string };
 }) {
+  await requireAdmin();
   const promos = await prisma.promoCode.findMany({ orderBy: [{ isActive: "desc" }, { createdAt: "desc" }] });
   const now = new Date();
   const editing = searchParams.edit ? promos.find((p) => p.code === searchParams.edit) : undefined;

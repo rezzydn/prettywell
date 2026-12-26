@@ -3,11 +3,13 @@ import { ArrowLeft } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { ProductEditor } from "@/components/admin/product-editor";
 import { EMPTY_DRAFT, editorOptions } from "@/lib/admin-products";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Produk baru" };
 
 export default async function NewProductPage() {
+  await requireAdmin();
   const { categories, concerns } = await editorOptions();
   return (
     <div className="max-w-[1100px] mx-auto">

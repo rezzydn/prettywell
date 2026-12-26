@@ -17,6 +17,9 @@ const nextConfig = {
     ];
   },
   images: {
+    // Serve images as-is: Next 14's optimizer (/_next/image) has unpatched advisories,
+    // fixed only in 15.5+. Re-enable after that upgrade.
+    unoptimized: true,
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "plus.unsplash.com" },

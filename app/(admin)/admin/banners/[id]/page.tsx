@@ -5,11 +5,13 @@ import { prisma } from "@/lib/db";
 import { assetUrl } from "@/lib/assets";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { BannerEditor } from "@/components/admin/banner-editor";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Edit banner" };
 
 export default async function EditBannerPage({ params }: { params: { id: string } }) {
+  await requireAdmin();
   const b = await prisma.banner.findUnique({ where: { id: decodeURIComponent(params.id) } });
   if (!b) notFound();
   return (

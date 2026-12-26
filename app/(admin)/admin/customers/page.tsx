@@ -8,6 +8,7 @@ import { TIER_LABEL } from "@/lib/membership";
 import { formatIDR, cn } from "@/lib/utils";
 import { wib, waDigits } from "@/lib/admin-orders";
 import { formatPhone } from "@/lib/seller-applications";
+import { requireAdmin } from "@/lib/admin-guard";
 import {
   CUSTOMER_SORTS,
   CUSTOMER_TABS,
@@ -29,6 +30,7 @@ const PER_PAGE = 30;
 type Params = { tab?: string; q?: string; sort?: string; page?: string };
 
 export default async function AdminCustomersPage({ searchParams }: { searchParams: Params }) {
+  await requireAdmin();
   const tab: CustomerTab = isCustomerTab(searchParams.tab) ? searchParams.tab : "buyers";
   const sort: CustomerSort = isCustomerSort(searchParams.sort) ? searchParams.sort : "recent";
   const q = (searchParams.q ?? "").trim().slice(0, 60);

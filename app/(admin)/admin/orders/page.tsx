@@ -6,6 +6,7 @@ import { formatIDR, cn } from "@/lib/utils";
 import { courierName } from "@/lib/couriers";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { StatusPill } from "@/components/admin/status-pill";
+import { requireAdmin } from "@/lib/admin-guard";
 import {
   METHOD_LABEL,
   ORDER_TABS,
@@ -27,6 +28,7 @@ const METHODS = Object.keys(METHOD_LABEL) as PaymentMethod[];
 type Params = { status?: string; method?: string; q?: string; page?: string };
 
 export default async function AdminOrdersPage({ searchParams }: { searchParams: Params }) {
+  await requireAdmin();
   const tab: OrderTab = isOrderTab(searchParams.status) ? searchParams.status : "all";
   const method = METHODS.find((m) => m === searchParams.method) ?? null;
   const q = (searchParams.q ?? "").trim().slice(0, 60);

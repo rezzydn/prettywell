@@ -4,11 +4,13 @@ import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { JobEditor } from "@/components/admin/job-editor";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Edit lowongan" };
 
 export default async function EditJobPage({ params }: { params: { id: string } }) {
+  await requireAdmin();
   const j = await prisma.job.findUnique({ where: { id: params.id } });
   if (!j) notFound();
   return (

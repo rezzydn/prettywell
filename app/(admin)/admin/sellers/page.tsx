@@ -14,6 +14,7 @@ import {
   isApplicationStatus,
 } from "@/lib/seller-applications";
 import { cn } from "@/lib/utils";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Mitra Seller" };
@@ -71,6 +72,7 @@ export default async function AdminSellersPage({
 }: {
   searchParams: { status?: string; q?: string };
 }) {
+  await requireAdmin();
   const status = isApplicationStatus(searchParams.status) ? searchParams.status : null;
   const q = (searchParams.q ?? "").trim().slice(0, 60);
   const data = await load(status, q);

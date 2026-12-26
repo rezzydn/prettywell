@@ -3,11 +3,13 @@ import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { PAGES, PAGE_SLUGS } from "@/lib/pages";
 import { getPagesMeta } from "@/lib/site-content";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Halaman" };
 
 export default async function AdminPagesIndex() {
+  await requireAdmin();
   const meta = await getPagesMeta();
 
   return (

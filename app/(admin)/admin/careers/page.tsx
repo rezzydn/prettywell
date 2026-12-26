@@ -6,6 +6,7 @@ import { StatusPill } from "@/components/admin/status-pill";
 import { JOB_TYPE_LABEL } from "@/lib/careers";
 import { cn } from "@/lib/utils";
 import { setJobOpen } from "./actions";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Karier" };
@@ -27,6 +28,7 @@ async function load() {
 }
 
 export default async function AdminCareersPage() {
+  await requireAdmin();
   const data = await load();
 
   return (

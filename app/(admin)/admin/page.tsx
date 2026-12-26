@@ -8,6 +8,7 @@ import { StatusPill } from "@/components/admin/status-pill";
 import { formatRupiah, formatRupiahShort } from "@/lib/admin-data";
 import { orderStatus, wib } from "@/lib/admin-orders";
 import { getDashboard, isDashboardRange, type Dashboard, type Delta } from "@/lib/admin-dashboard";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ const fmtDelta = (d: Delta, range: number) =>
     : undefined;
 
 export default async function AdminDashboardPage({ searchParams }: { searchParams: { range?: string } }) {
+  await requireAdmin();
   const range = isDashboardRange(searchParams.range) ? (Number(searchParams.range) as Dashboard["range"]) : 14;
 
   let d: Dashboard;

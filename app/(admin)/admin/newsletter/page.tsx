@@ -16,6 +16,7 @@ import {
   type SubscriberRow,
 } from "@/lib/newsletter";
 import { prisma } from "@/lib/db";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Newsletter" };
@@ -25,6 +26,7 @@ const PER_PAGE = 50;
 type Params = { tab?: string; q?: string; page?: string };
 
 export default async function AdminNewsletterPage({ searchParams }: { searchParams: Params }) {
+  await requireAdmin();
   const tab: NewsletterTab = isNewsletterTab(searchParams.tab) ? searchParams.tab : "active";
   const q = (searchParams.q ?? "").trim().slice(0, 60);
   const page = Math.max(1, Number.parseInt(searchParams.page ?? "1", 10) || 1);
